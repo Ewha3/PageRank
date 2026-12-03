@@ -27,7 +27,7 @@ DATASET_NAME="enwiki.wikilink_graph.${YEAR}-03-01.csv.gz"
 DATASET_URL="https://zenodo.org/records/2539424/files/${DATASET_NAME}?download=1"
 SOURCE_PATH="${BUCKET}/source/${DATASET_NAME}"
 PREPARED_PATH="${BUCKET}/prepared/${YEAR}/${RUN_ID}"
-DATASET_FILE=$(mktemp "${TMPDIR:-/tmp}/wikilink_graph_XXXXXX.csv.gz")
+DATASET_FILE=
 
 # Track the active cluster so the exit handler can remove it after failures.
 CLUSTER=
@@ -43,7 +43,9 @@ cleanup() {
       --region="$REGION" --project="$PROJECT" --quiet ||
       echo "Delete ${CLUSTER} manually in Dataproc > Clusters." >&2
   fi
-  rm -f "$DATASET_FILE"
+  if [[ -n "$DATASET_FILE" ]]; then
+    rm -f "$DATASET_FILE"
+  fi
   exit "$status"
 }
 trap cleanup EXIT
@@ -75,10 +77,15 @@ if ! gcloud storage buckets describe "$BUCKET" --project="$PROJECT" >/dev/null 2
     --location="$REGION" --project="$PROJECT"
 fi
 
-# Download the compressed WikiLinkGraphs snapshot locally, then stage it in GCS.
-echo "Downloading WikiLinkGraphs ${YEAR} snapshot..."
-curl --fail --location --retry 3 "$DATASET_URL" --output "$DATASET_FILE"
-gcloud storage cp "$DATASET_FILE" "$SOURCE_PATH"
+# Reuse the compressed snapshot in GCS, downloading it only when it is missing.
+if gcloud storage objects describe "$SOURCE_PATH" --project="$PROJECT" >/dev/null 2>&1; then
+  echo "Reusing WikiLinkGraphs ${YEAR} snapshot at ${SOURCE_PATH}."
+else
+  echo "Downloading WikiLinkGraphs ${YEAR} snapshot..."
+  DATASET_FILE=$(mktemp "${TMPDIR:-/tmp}/wikilink_graph_XXXXXX.csv.gz")
+  curl --fail --location --retry 3 "$DATASET_URL" --output "$DATASET_FILE"
+  gcloud storage cp "$DATASET_FILE" "$SOURCE_PATH"
+fi
 
 # Use a temporary Dataproc cluster to read the unsplittable gzip, sample it,
 # and write parallel uncompressed shards for the benchmark runs.
