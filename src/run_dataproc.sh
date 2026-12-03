@@ -95,7 +95,7 @@ CLUSTER="pagerank-prepare-${RUN_ID}"
 echo "### Preparing the ${PORTION} sample from ${YEAR} as ${PREP_PARTITIONS} uncompressed shards"
 gcloud dataproc clusters create "$CLUSTER" \
   --region="$REGION" --project="$PROJECT" \
-  --num-workers=1 \
+  --num-workers="$NODE_COUNT" \
   --master-machine-type="$MACHINE_TYPE" \
   --worker-machine-type="$MACHINE_TYPE" \
   --master-boot-disk-size=100 \
@@ -118,13 +118,12 @@ gcloud dataproc clusters delete "$CLUSTER" \
 CLUSTER_CREATED=false
 
 # Convert the requested total node count to workers and choose shuffle partitions.
-WORKERS=$((NODE_COUNT - 1))
 NUM_PARTITIONS=$((NODE_COUNT * 16))
 CLUSTER="pagerank-${NODE_COUNT}n-${RUN_ID}"
 LOG_PATH="results/${YEAR}-${ALGORITHM}-nodes-${NODE_COUNT}-portion-${PORTION}-${RUN_ID}.log"
 
 # Create the requested benchmark cluster with identical master/worker hardware.
-echo "### ${NODE_COUNT} total nodes: 1 master + ${WORKERS} workers"
+echo "### ${NODE_COUNT} total nodes: 1 master + ${NODE_COUNT} workers"
 gcloud dataproc clusters create "$CLUSTER" \
   --region="$REGION" --project="$PROJECT" \
   --num-workers="$WORKERS" \
