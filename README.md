@@ -90,17 +90,17 @@ gcloud config set project PROJECT_ID
 
 Le compte doit avoir les droits de création Dataproc et de gestion du bucket
 Cloud Storage. Depuis la racine du dépôt, indiquez le nombre total de nœuds
-(master compris), la portion à échantillonner, puis l’année :
+(master compris), la portion à échantillonner, puis l’année. Les configurations
+autorisées sont 2, 4 et 6 nœuds :
 
 ```sh
 bash src/run_dataproc.sh 2 0.1 2018
 ```
 
 Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `2` nœuds,
-une portion de `0.1`, l’année `2018` et l’algorithme `pagerank`. Le nombre total
-de nœuds (au moins 2, master compris) et l’année ne sont pas limités à une liste
-de valeurs prédéfinies; la portion doit rester dans `(0, 1]`. Le dernier
-argument choisit un seul calcul :
+une portion de `0.1`, l’année `2018` et l’algorithme `pagerank`. Le nombre de
+nœuds doit être `2`, `4` ou `6` (master compris); la portion doit rester dans
+`(0, 1]`. Le dernier argument choisit un seul calcul :
 `pagerank` ou `ppr`. Exemple pour lancer uniquement le PageRank personnalisé :
 
 ```sh
@@ -108,11 +108,20 @@ bash src/run_dataproc.sh 4 0.1 2018 ppr
 ```
 
 Le script prépare le snapshot choisi sur un cluster temporaire, puis exécute
-uniquement l’algorithme sélectionné sur **une seule configuration** de cluster
-avec du matériel `e2-standard-4`. Le master est inclus dans le compte : `6`
-crée un master et cinq workers (24 vCPU). Les clusters sont supprimés
-automatiquement après l’exécution. Les journaux sont conservés dans
-`./results/` et dans
+uniquement l’algorithme sélectionné sur **une seule configuration** de cluster.
+Le master est compris dans le nombre de nœuds et a le même matériel que chaque
+worker : `e2-standard-4` (4 vCPU et 16 Go de RAM par nœud). Ainsi, les
+configurations utilisent respectivement 8, 16 et 24 vCPU au total, sans changer
+le matériel par nœud et en restant sous la limite de 32 vCPU :
+
+| Nœuds au total | Master | Workers | vCPU au total |
+|---:|---:|---:|---:|
+| 2 | 1 | 1 | 8 |
+| 4 | 1 | 3 | 16 |
+| 6 | 1 | 5 | 24 |
+
+Les clusters sont supprimés automatiquement après l’exécution. Les journaux
+sont conservés dans `./results/` et dans
 `gs://PROJECT_ID-pagerank/results/`.
 
 Pour comparer les configurations, lancez le script une fois pour chaque

@@ -2,6 +2,7 @@
 # Usage: bash src/run_dataproc.sh [NODE_COUNT] [PORTION] [YEAR] [ALGORITHM]
 # Example: bash src/run_dataproc.sh 4 0.1 2018
 # NODE_COUNT includes the master; PORTION and YEAR select the input snapshot.
+# NODE_COUNT must be 2, 4, or 6; each node uses the same fixed machine type.
 # ALGORITHM selects one calculation: pagerank (default) or ppr.
 set -euo pipefail
 # Run from the repository root so the Spark application paths resolve correctly.
@@ -56,8 +57,12 @@ if [[ -z "$PROJECT" || "$PROJECT" == "(unset)" ]]; then
   echo "Set PROJECT or run: gcloud config set project PROJECT_ID" >&2
   exit 1
 fi
-if ! [[ "$NODE_COUNT" =~ ^[0-9]+$ ]] || [[ "$NODE_COUNT" -lt 2 ]]; then
-  echo "NODE_COUNT must be an integer of at least 2 (including the master)." >&2
+if [[ "$NODE_COUNT" != 2 && "$NODE_COUNT" != 4 && "$NODE_COUNT" != 6 ]]; then
+  echo "NODE_COUNT must be 2, 4, or 6 (including the master)." >&2
+  exit 1
+fi
+if [[ "$MACHINE_TYPE" != "e2-standard-4" ]]; then
+  echo "MACHINE_TYPE is fixed to e2-standard-4 to preserve the benchmark hardware." >&2
   exit 1
 fi
 WORKERS=$((NODE_COUNT - 1))
