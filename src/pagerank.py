@@ -161,6 +161,7 @@ class _PreparedGraph:
             next_ranks = (
                 grouped.where(F.col("page_id") != _DANGLING_MARKER)
                 .select("page_id", rank_expression.alias("rank"))
+                .localCheckpoint(eager=False)
                 .persist()
             )
             next_ranks.count()
@@ -184,7 +185,7 @@ class _PreparedGraph:
             initial_rank = F.when(F.col("page_id") == source, 1.0).otherwise(0.0)
         ranks = self.vertices.select(
             "page_id", initial_rank.alias("rank")
-        ).persist()
+        ).localCheckpoint(eager=False).persist()
         completed = False
         try:
             ranks.count()
