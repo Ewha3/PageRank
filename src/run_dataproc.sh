@@ -20,6 +20,7 @@ ITERATIONS=${ITERATIONS:-20}
 BUCKET=${BUCKET:-gs://${PROJECT}-pagerank}
 MACHINE_TYPE=${MACHINE_TYPE:-e2-standard-4}
 PREP_PARTITIONS=${PREP_PARTITIONS:-96}
+EXPLAIN=${EXPLAIN:-false}
 RUN_ID=$(date +%Y%m%d-%H%M%S)
 
 # Build stable input locations and unique output paths for this run.
@@ -71,6 +72,14 @@ fi
 if [[ "$ALGORITHM" != "pagerank" && "$ALGORITHM" != "ppr" ]]; then
   echo "ALGORITHM must be pagerank or ppr." >&2
   exit 1
+fi
+if [[ "$EXPLAIN" != "true" && "$EXPLAIN" != "false" ]]; then
+  echo "EXPLAIN must be true or false." >&2
+  exit 1
+fi
+EXPLAIN_FLAG=
+if [[ "$EXPLAIN" == "true" ]]; then
+  EXPLAIN_FLAG=--explain
 fi
 
 # Enable the required APIs and create the GCS bucket if it does not exist.
@@ -151,7 +160,7 @@ gcloud dataproc jobs submit pyspark src/main.py \
   --algorithm "$ALGORITHM" \
   --source-page-id 67453 \
   --num-partitions "$NUM_PARTITIONS" \
-  --explain \
+  $EXPLAIN_FLAG \
   2>&1 | tee "$LOG_PATH"
 
 # Copy the benchmark log to GCS, remove the cluster, and report the log location.

@@ -137,7 +137,7 @@ class _PreparedGraph:
         try:
             if explain:
                 print("ITERATION_PHYSICAL_PLAN_BEGIN")
-                grouped.explain(mode="formatted")
+                grouped.explain(mode="simple")
                 print("ITERATION_PHYSICAL_PLAN_END")
             grouped.count()
             marker = (

@@ -64,8 +64,9 @@ sont partitionnés par identifiant de page. Le jointure arêtes-scores et la
 détection des pages pendantes utilisent ces clés co-partitionnées. La masse
 pendante est ajoutée sous une clé sentinelle, puis agrégée avec les
 contributions par destination : l’agrégation des contributions produit le
-shuffle d’itération. Le plan physique de cette agrégation est affiché avec
-`--explain`. L’AQE est désactivée afin que Spark ne modifie pas le
+shuffle d’itération. Le plan physique compact est affiché avec `--explain`
+(mode `simple`). Dans le script Dataproc, cet affichage est désactivé par défaut
+et peut être activé avec `EXPLAIN=true`. L’AQE est désactivée afin que Spark ne modifie pas le
 partitionnement entre itérations. Chaque nouveau DataFrame de rangs est
 matérialisé avec `persist()` avant que l’ancien soit libéré; le plan imprimé
 permet de vérifier le scan du cache et l’absence de shuffles sur les jointures.
@@ -73,7 +74,7 @@ permet de vérifier le scan du cache et l’absence de shuffles sur les jointure
 Le temps de préparation initial (`DATA_PREPARATION_SECONDS`), le
 prétraitement du graphe (`GRAPH_PREPARATION_SECONDS`) et chaque itération
 (`PAGERANK_ITERATION_n_SECONDS`, `PPR_ITERATION_n_SECONDS`) sont imprimés dans
-les journaux. Vérifiez le plan complet affiché pour la première itération de
+les journaux. Vérifiez le plan affiché pour la première itération de
 chaque calcul : si la jointure montre un `Exchange`, le résultat ne satisfait
 pas l’objectif de partitionnement et il faut conserver ce plan dans le rapport.
 
@@ -139,8 +140,8 @@ doivent provenir des journaux des exécutions, et non de valeurs estimées.
 | 4 | À compléter | À compléter | À compléter | À compléter |
 | 6 | À compléter | À compléter | À compléter | À compléter |
 
-Joignez sous ce tableau le plan physique imprimé par `--explain`, en vérifiant
-le nombre de `Exchange` et les jointures arêtes-scores.
+Si le plan a été généré avec `EXPLAIN=true`, joignez-le sous ce tableau en
+vérifiant le nombre de `Exchange` et les jointures arêtes-scores.
 
 ### Suppression des ressources
 
