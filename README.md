@@ -28,13 +28,12 @@ probabilité individuelle est inférieure à un cent-millionième de la masse
 totale et le quotient pourrait sinon être dominé par des scores PPR
 négligeables. Ce seuil est réglable avec `--ratio-min-ppr`.
 
-## Installation et test local
+## Installation et lancement local
 
 Installez Python et Java, puis toutes les dépendances :
 
 ```sh
 python -m pip install -r requirements.txt
-python -m pytest
 ```
 
 Lancer les deux classements et le rapport sur un échantillon de 10 % :
@@ -51,16 +50,14 @@ les calculs :
 python src/load.py --year 2018 --portion 0.1 --master "local[*]"
 ```
 
-Le test de `tests/test_pagerank.py` inclut un petit graphe avec une page
-pendante et compare PageRank classique et personnalisé à `networkx.pagerank`.
-
 ## Lecture, partitionnement et lignée
 
 Le fichier source `.csv.gz` est non découpable : sa première lecture est donc
 faite par un seul lecteur Spark. `src/prepare_data.py` échantillonne une fois le
 snapshot, le décompresse et écrit des fichiers TSV non compressés en parallèle
-sur GCS. Les expériences 2/4/6 nœuds réutilisent exactement ce même échantillon,
-plutôt que de relire trois fois le flux gzip.
+sur GCS. Chaque invocation de `run_dataproc.sh` relit le snapshot gzip et
+recrée l’échantillon avec la graine `42` : comparer 2/4/6 nœuds relance donc
+aussi cette étape de préparation à chaque fois.
 
 Pour le calcul, les arêtes sont redistribuées et triées par source; les scores
 sont partitionnés par identifiant de page. Le jointure arêtes-scores et la
@@ -99,20 +96,22 @@ bash src/run_dataproc.sh 2 0.1 2018
 ```
 
 Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `2` nœuds,
-une portion de `0.1`, l’année `2018` et l’algorithme `pagerank`. Le nombre de
-nœuds et l’année ne sont pas limités à une liste de valeurs prédéfinies; la
-portion doit rester dans `(0, 1]`. Le dernier argument choisit un seul calcul :
+une portion de `0.1`, l’année `2018` et l’algorithme `pagerank`. Le nombre total
+de nœuds (au moins 2, master compris) et l’année ne sont pas limités à une liste
+de valeurs prédéfinies; la portion doit rester dans `(0, 1]`. Le dernier
+argument choisit un seul calcul :
 `pagerank` ou `ppr`. Exemple pour lancer uniquement le PageRank personnalisé :
 
 ```sh
 bash src/run_dataproc.sh 4 0.1 2018 ppr
 ```
 
-Le script prépare le snapshot choisi, puis exécute uniquement l’algorithme
-sélectionné sur **une seule configuration** de cluster avec du matériel
-`e2-standard-4`. Le master est inclus dans le compte : `6` crée un master et
-cinq workers (24 vCPU). Les clusters sont supprimés automatiquement après
-l’exécution. Les journaux sont conservés dans `./results/` et dans
+Le script prépare le snapshot choisi sur un cluster temporaire, puis exécute
+uniquement l’algorithme sélectionné sur **une seule configuration** de cluster
+avec du matériel `e2-standard-4`. Le master est inclus dans le compte : `6`
+crée un master et cinq workers (24 vCPU). Les clusters sont supprimés
+automatiquement après l’exécution. Les journaux sont conservés dans
+`./results/` et dans
 `gs://PROJECT_ID-pagerank/results/`.
 
 Pour comparer les configurations, lancez le script une fois pour chaque
@@ -137,8 +136,8 @@ doivent provenir des journaux des exécutions, et non de valeurs estimées.
 | Nœuds | Préparation gzip/échantillon (s) | Préparation graphe (s) | PageRank (s/itération) | PPR (s/itération) |
 |---:|---:|---:|---:|---:|
 | 2 | À compléter | À compléter | À compléter | À compléter |
-| 4 | Réutilisée | À compléter | À compléter | À compléter |
-| 6 | Réutilisée | À compléter | À compléter | À compléter |
+| 4 | À compléter | À compléter | À compléter | À compléter |
+| 6 | À compléter | À compléter | À compléter | À compléter |
 
 Joignez sous ce tableau le plan physique imprimé par `--explain`, en vérifiant
 le nombre de `Exchange` et les jointures arêtes-scores.

@@ -55,6 +55,11 @@ if [[ -z "$PROJECT" || "$PROJECT" == "(unset)" ]]; then
   echo "Set PROJECT or run: gcloud config set project PROJECT_ID" >&2
   exit 1
 fi
+if ! [[ "$NODE_COUNT" =~ ^[0-9]+$ ]] || [[ "$NODE_COUNT" -lt 2 ]]; then
+  echo "NODE_COUNT must be an integer of at least 2 (including the master)." >&2
+  exit 1
+fi
+WORKERS=$((NODE_COUNT - 1))
 if ! awk -v portion="$PORTION" 'BEGIN { exit !(portion > 0 && portion <= 1) }'; then
   echo "PORTION must be greater than 0 and at most 1." >&2
   exit 1
@@ -95,7 +100,7 @@ CLUSTER="pagerank-prepare-${RUN_ID}"
 echo "### Preparing the ${PORTION} sample from ${YEAR} as ${PREP_PARTITIONS} uncompressed shards"
 gcloud dataproc clusters create "$CLUSTER" \
   --region="$REGION" --project="$PROJECT" \
-  --num-workers="$NODE_COUNT" \
+  --num-workers="$WORKERS" \
   --master-machine-type="$MACHINE_TYPE" \
   --worker-machine-type="$MACHINE_TYPE" \
   --master-boot-disk-size=100 \
@@ -123,7 +128,7 @@ CLUSTER="pagerank-${NODE_COUNT}n-${RUN_ID}"
 LOG_PATH="results/${YEAR}-${ALGORITHM}-nodes-${NODE_COUNT}-portion-${PORTION}-${RUN_ID}.log"
 
 # Create the requested benchmark cluster with identical master/worker hardware.
-echo "### ${NODE_COUNT} total nodes: 1 master + ${NODE_COUNT} workers"
+echo "### ${NODE_COUNT} total nodes: 1 master + ${WORKERS} workers"
 gcloud dataproc clusters create "$CLUSTER" \
   --region="$REGION" --project="$PROJECT" \
   --num-workers="$WORKERS" \
