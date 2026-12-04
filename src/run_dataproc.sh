@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Usage: bash src/run_dataproc.sh [NODE_COUNT] [PORTION] [YEAR] [ALGORITHM]
+# Usage: bash src/run_dataproc.sh [WORKER_COUNT] [PORTION] [YEAR] [ALGORITHM]
 # Example: bash src/run_dataproc.sh 4 0.1 2018
-# NODE_COUNT includes the master; PORTION and YEAR select the input snapshot.
-# NODE_COUNT must be 2, 4, or 6; each node uses the same fixed machine type.
+# WORKER_COUNT excludes the master; Dataproc requires at least two workers.
+# WORKER_COUNT must be from 2 to 7 to stay within the 32-vCPU budget.
 # ALGORITHM selects one calculation: pagerank (default) or ppr.
 set -euo pipefail
 # Run from the repository root so the Spark application paths resolve correctly.
 cd "$(dirname "$0")/.."
 
 # Read optional positional arguments, using defaults for omitted values.
-NODE_COUNT=${1:-2}
+WORKER_COUNT=${1:-2}
 PORTION=${2:-0.1}
 YEAR=${3:-2018}
 ALGORITHM=${4:-pagerank}
@@ -57,15 +57,15 @@ if [[ -z "$PROJECT" || "$PROJECT" == "(unset)" ]]; then
   echo "Set PROJECT or run: gcloud config set project PROJECT_ID" >&2
   exit 1
 fi
-if [[ "$NODE_COUNT" != 2 && "$NODE_COUNT" != 4 && "$NODE_COUNT" != 6 ]]; then
-  echo "NODE_COUNT must be 2, 4, or 6 (including the master)." >&2
+if ! [[ "$WORKER_COUNT" =~ ^[2-7]$ ]]; then
+  echo "WORKER_COUNT must be an integer from 2 to 7 (plus one master; maximum 32 vCPU)." >&2
   exit 1
 fi
 if [[ "$MACHINE_TYPE" != "e2-standard-4" ]]; then
   echo "MACHINE_TYPE is fixed to e2-standard-4 to preserve the benchmark hardware." >&2
   exit 1
 fi
-WORKERS=$((NODE_COUNT - 1))
+TOTAL_NODES=$((WORKER_COUNT + 1))
 if ! awk -v portion="$PORTION" 'BEGIN { exit !(portion > 0 && portion <= 1) }'; then
   echo "PORTION must be greater than 0 and at most 1." >&2
   exit 1
@@ -114,7 +114,7 @@ CLUSTER="pagerank-prepare-${RUN_ID}"
 echo "### Preparing the ${PORTION} sample from ${YEAR} as ${PREP_PARTITIONS} uncompressed shards"
 gcloud dataproc clusters create "$CLUSTER" \
   --region="$REGION" --project="$PROJECT" \
-  --num-workers="$WORKERS" \
+  --num-workers="$WORKER_COUNT" \
   --master-machine-type="$MACHINE_TYPE" \
   --worker-machine-type="$MACHINE_TYPE" \
   --master-boot-disk-size=100 \
@@ -136,16 +136,17 @@ gcloud dataproc clusters delete "$CLUSTER" \
   --region="$REGION" --project="$PROJECT" --quiet
 CLUSTER_CREATED=false
 
-# Convert the requested total node count to workers and choose shuffle partitions.
-NUM_PARTITIONS=$((NODE_COUNT * 16))
-CLUSTER="pagerank-${NODE_COUNT}n-${RUN_ID}"
-LOG_PATH="results/${YEAR}-${ALGORITHM}-nodes-${NODE_COUNT}-portion-${PORTION}-${RUN_ID}.log"
+# Choose shuffle partitions based on all machines, including the master.
+NUM_PARTITIONS=$((TOTAL_NODES * 16))
+CLUSTER="pagerank-${WORKER_COUNT}w-${RUN_ID}"
+LOG_PATH="results/${YEAR}-${ALGORITHM}-workers-${WORKER_COUNT}-portion-${PORTION}-${RUN_ID}.log"
 
 # Create the requested benchmark cluster with identical master/worker hardware.
-echo "### ${NODE_COUNT} total nodes: 1 master + ${WORKERS} workers"
+echo "### ${WORKER_COUNT} workers: 1 master + ${WORKER_COUNT} workers" \
+  "(${TOTAL_NODES} total nodes)"
 gcloud dataproc clusters create "$CLUSTER" \
   --region="$REGION" --project="$PROJECT" \
-  --num-workers="$WORKERS" \
+  --num-workers="$WORKER_COUNT" \
   --master-machine-type="$MACHINE_TYPE" \
   --worker-machine-type="$MACHINE_TYPE" \
   --master-boot-disk-size=100 \

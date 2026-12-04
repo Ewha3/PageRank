@@ -89,17 +89,19 @@ gcloud config set project PROJECT_ID
 ```
 
 Le compte doit avoir les droits de création Dataproc et de gestion du bucket
-Cloud Storage. Depuis la racine du dépôt, indiquez le nombre total de nœuds
-(master compris), la portion à échantillonner, puis l’année. Les configurations
-autorisées sont 2, 4 et 6 nœuds :
+Cloud Storage. Dataproc exige au moins deux workers, en plus du master : un
+cluster doit donc avoir au minimum 3 nœuds au total. Le premier argument du
+script est le nombre de workers, hors master. Avec `e2-standard-4` (4 vCPU par
+nœud) et une limite de 32 vCPU, toute valeur entière de 2 à 7 workers est
+acceptée : cela représente de 3 à 8 nœuds au total.
 
 ```sh
 bash src/run_dataproc.sh 2 0.1 2018
 ```
 
-Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `2` nœuds,
-une portion de `0.1`, l’année `2018` et l’algorithme `pagerank`. Le nombre de
-nœuds doit être `2`, `4` ou `6` (master compris); la portion doit rester dans
+Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `2`
+workers, une portion de `0.1`, l’année `2018` et l’algorithme `pagerank`. Le
+nombre de workers doit être un entier de `2` à `7`; la portion doit rester dans
 `(0, 1]`. Le dernier argument choisit un seul calcul :
 `pagerank` ou `ppr`. Exemple pour lancer uniquement le PageRank personnalisé :
 
@@ -109,23 +111,16 @@ bash src/run_dataproc.sh 4 0.1 2018 ppr
 
 Le script prépare le snapshot choisi sur un cluster temporaire, puis exécute
 uniquement l’algorithme sélectionné sur **une seule configuration** de cluster.
-Le master est compris dans le nombre de nœuds et a le même matériel que chaque
-worker : `e2-standard-4` (4 vCPU et 16 Go de RAM par nœud). Ainsi, les
-configurations utilisent respectivement 8, 16 et 24 vCPU au total, sans changer
-le matériel par nœud et en restant sous la limite de 32 vCPU :
-
-| Nœuds au total | Master | Workers | vCPU au total |
-|---:|---:|---:|---:|
-| 2 | 1 | 1 | 8 |
-| 4 | 1 | 3 | 16 |
-| 6 | 1 | 5 | 24 |
+Le master s’ajoute au nombre de workers et a le même matériel que chaque worker :
+`e2-standard-4` (4 vCPU et 16 Go de RAM par nœud). Le total est donc
+`4 × (workers + 1)` vCPU : 12 vCPU au minimum et 32 au maximum.
 
 Les clusters sont supprimés automatiquement après l’exécution. Les journaux
 sont conservés dans `./results/` et dans
 `gs://PROJECT_ID-pagerank/results/`.
 
-Pour comparer les configurations, lancez le script une fois pour chaque
-nombre de nœuds. Pour le bonus 2008, changez le troisième argument :
+Pour comparer les configurations, lancez le script une fois pour chaque nombre
+de workers. Pour le bonus 2008, changez le troisième argument :
 
 ```sh
 bash src/run_dataproc.sh 4 0.1 2008
@@ -136,18 +131,21 @@ bash src/run_dataproc.sh 4 0.1 2008
 Les résultats numériques et les temps réels ne sont pas préremplis : ils
 doivent provenir des journaux des exécutions, et non de valeurs estimées.
 
-| Instantané | Nœuds | Top 20 PageRank | Top 20 PPR Nantes | Top 20 PPR/PR | Commentaire |
-|---|---:|---|---|---|---|
-| 2018 | 2 | À compléter | À compléter | À compléter | À compléter |
-| 2018 | 4 | À compléter | À compléter | À compléter | À compléter |
-| 2018 | 6 | À compléter | À compléter | À compléter | À compléter |
-| 2008 (bonus) | À préciser | À compléter | À compléter | À compléter | Comparaison avec 2018 |
+| Instantané | Workers | Nœuds totaux | Top 20 PageRank | Top 20 PPR Nantes | Top 20 PPR/PR | Commentaire |
+|---|---:|---:|---|---|---|---|
+| 2018 | 2 | 3 | À compléter | À compléter | À compléter | À compléter |
+| 2018 | 4 | 5 | À compléter | À compléter | À compléter | À compléter |
+| 2018 | 6 | 7 | À compléter | À compléter | À compléter | À compléter |
+| 2008 (bonus) | À préciser | À préciser | À compléter | À compléter | À compléter | À compléter |
 
-| Nœuds | Préparation gzip/échantillon (s) | Préparation graphe (s) | PageRank (s/itération) | PPR (s/itération) |
-|---:|---:|---:|---:|---:|
-| 2 | À compléter | À compléter | À compléter | À compléter |
-| 4 | À compléter | À compléter | À compléter | À compléter |
-| 6 | À compléter | À compléter | À compléter | À compléter |
+Les lignes 2/4/6 workers sont des exemples de comparaison; ajoutez une ligne
+pour chaque autre taille testée.
+
+| Workers | Nœuds totaux | Préparation gzip/échantillon (s) | Préparation graphe (s) | PageRank (s/itération) | PPR (s/itération) |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 3 | À compléter | À compléter | À compléter | À compléter |
+| 4 | 5 | À compléter | À compléter | À compléter | À compléter |
+| 6 | 7 | À compléter | À compléter | À compléter | À compléter |
 
 Si le plan a été généré avec `EXPLAIN=true`, joignez-le sous ce tableau en
 vérifiant le nombre de `Exchange` et les jointures arêtes-scores.
