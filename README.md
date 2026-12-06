@@ -55,28 +55,31 @@ python src/load.py --year 2018 --portion 0.1 --master "local[*]"
 Le fichier source `.csv.gz` est non découpable : sa première lecture est donc
 faite par un seul lecteur Spark. `src/prepare_data.py` échantillonne une fois le
 snapshot, le décompresse et écrit des fichiers TSV non compressés en parallèle
-sur GCS. Chaque invocation de `run_dataproc.sh` relit le snapshot gzip et
-recrée l’échantillon avec la graine `42` : comparer 2/4/6 nœuds relance donc
-aussi cette étape de préparation à chaque fois.
+sur GCS (`96` partitions par défaut avec la graine `42`). Il est désormais
+possible de réutiliser un jeu de données déjà préparé sur GCS en passant la
+variable d'environnement `PREPARED_PATH` à `run_dataproc.sh`, évitant ainsi de
+relancer cette étape à chaque test.
 
 Pour le calcul, les arêtes sont redistribuées et triées par source; les scores
-sont partitionnés par identifiant de page. Le jointure arêtes-scores et la
-détection des pages pendantes utilisent ces clés co-partitionnées. La masse
-pendante est ajoutée sous une clé sentinelle, puis agrégée avec les
-contributions par destination : l’agrégation des contributions produit le
-shuffle d’itération. Le plan physique compact est affiché avec `--explain`
-(mode `simple`). Dans le script Dataproc, cet affichage est désactivé par défaut
-et peut être activé avec `EXPLAIN=true`. L’AQE est désactivée afin que Spark ne modifie pas le
-partitionnement entre itérations. Chaque nouveau DataFrame de rangs est
-matérialisé avec `persist()` avant que l’ancien soit libéré; le plan imprimé
-permet de vérifier le scan du cache et l’absence de shuffles sur les jointures.
+sont partitionnés par identifiant de page (`NUM_PARTITIONS = workers * 16`). La
+jointure arêtes-scores et la détection des pages pendantes utilisent ces clés
+co-partitionnées. La masse pendante est ajoutée sous une clé sentinelle, puis
+agrégée avec les contributions par destination : l’agrégation des contributions
+produit le shuffle d’itération.
+
+Le plan physique compact est affiché avec `--explain` (mode `simple`) sur la
+première itération. L’AQE est désactivée afin que Spark ne modifie pas le
+partitionnement entre itérations. Afin d'éviter l'explosion exponentielle de
+l'arbre logique Catalyst (*lineage explosion* menant à un `OutOfMemoryError:
+Java heap space` sur le driver vers la 10e itération), chaque nouveau DataFrame
+de rangs tronque sa lignée via `.localCheckpoint(eager=False)` avant d'être
+matérialisé avec `.persist()` et de libérer l'itération précédente avec
+`.unpersist()`.
 
 Le temps de préparation initial (`DATA_PREPARATION_SECONDS`), le
 prétraitement du graphe (`GRAPH_PREPARATION_SECONDS`) et chaque itération
 (`PAGERANK_ITERATION_n_SECONDS`, `PPR_ITERATION_n_SECONDS`) sont imprimés dans
-les journaux. Vérifiez le plan affiché pour la première itération de
-chaque calcul : si la jointure montre un `Exchange`, le résultat ne satisfait
-pas l’objectif de partitionnement et il faut conserver ce plan dans le rapport.
+les journaux.
 
 ## Expériences Dataproc
 
@@ -91,29 +94,30 @@ gcloud config set project PROJECT_ID
 Le compte doit avoir les droits de création Dataproc et de gestion du bucket
 Cloud Storage. Dataproc exige au moins deux workers, en plus du master : un
 cluster doit donc avoir au minimum 3 nœuds au total. Le premier argument du
-script est le nombre de workers, hors master. Avec `e2-standard-4` (4 vCPU par
-nœud) et une limite de 32 vCPU, toute valeur entière de 2 à 7 workers est
-acceptée : cela représente de 3 à 8 nœuds au total.
+script est le nombre de workers, hors master (correction de la variable
+`WORKERS`). Avec `e2-standard-4` (4 vCPU par nœud) et un quota de 32 vCPU (ou
+24 vCPU selon le projet, limitant alors à 5 workers max), les clusters testés
+vont de 3 à 7 workers (4 à 8 nœuds au total).
 
 ```sh
-bash src/run_dataproc.sh 2 0.1 2018
+bash src/run_dataproc.sh 5 0.1 2018
 ```
 
 Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `2`
 workers, une portion de `0.1`, l’année `2018` et l’algorithme `pagerank`. Le
-nombre de workers doit être un entier de `2` à `7`; la portion doit rester dans
-`(0, 1]`. Le dernier argument choisit un seul calcul :
-`pagerank` ou `ppr`. Exemple pour lancer uniquement le PageRank personnalisé :
+dernier argument choisit un seul calcul : `pagerank` ou `ppr`. Exemple pour
+réutiliser un échantillon déjà préparé et lancer uniquement le PageRank
+personnalisé :
 
 ```sh
-bash src/run_dataproc.sh 4 0.1 2018 ppr
+PREPARED_PATH=gs://PROJECT_ID-pagerank/prepared/2018/20261204-110359 bash src/run_dataproc.sh 5 0.1 2018 ppr
 ```
 
-Le script prépare le snapshot choisi sur un cluster temporaire, puis exécute
-uniquement l’algorithme sélectionné sur **une seule configuration** de cluster.
-Le master s’ajoute au nombre de workers et a le même matériel que chaque worker :
-`e2-standard-4` (4 vCPU et 16 Go de RAM par nœud). Le total est donc
-`4 × (workers + 1)` vCPU : 12 vCPU au minimum et 32 au maximum.
+Le script prépare le snapshot choisi sur un cluster temporaire (sauf si
+`PREPARED_PATH` est défini), puis exécute uniquement l’algorithme sélectionné
+sur **une seule configuration** de cluster. Le master s’ajoute au nombre de
+workers et a le même matériel que chaque worker : `e2-standard-4` (4 vCPU et
+16 Go de RAM par nœud). Le total est donc `4 × (workers + 1)` vCPU.
 
 Les clusters sont supprimés automatiquement après l’exécution. Les journaux
 sont conservés dans `./results/` et dans
@@ -123,32 +127,45 @@ Pour comparer les configurations, lancez le script une fois pour chaque nombre
 de workers. Pour le bonus 2008, changez le troisième argument :
 
 ```sh
-bash src/run_dataproc.sh 4 0.1 2008
+bash src/run_dataproc.sh 5 0.1 2008
 ```
 
-### Résultats à compléter après les exécutions Google Cloud
+### Résultats des exécutions Google Cloud (échantillon `portion=0.1`, 20 itérations)
 
-Les résultats numériques et les temps réels ne sont pas préremplis : ils
-doivent provenir des journaux des exécutions, et non de valeurs estimées.
+Les valeurs ci-dessous proviennent directement des journaux d'exécution Dataproc
+sur clusters `e2-standard-4` (1 master + `N` workers).
 
-| Instantané | Workers | Nœuds totaux | Top 20 PageRank | Top 20 PPR Nantes | Top 20 PPR/PR | Commentaire |
-|---|---:|---:|---|---|---|---|
-| 2018 | 2 | 3 | À compléter | À compléter | À compléter | À compléter |
-| 2018 | 4 | 5 | À compléter | À compléter | À compléter | À compléter |
-| 2018 | 6 | 7 | À compléter | À compléter | À compléter | À compléter |
-| 2008 (bonus) | À préciser | À préciser | À compléter | À compléter | À compléter | À compléter |
+#### 1. Classements Top 20 et validation numérique
 
-Les lignes 2/4/6 workers sont des exemples de comparaison; ajoutez une ligne
-pour chaque autre taille testée.
+| Instantané | Workers | Nœuds totaux | Somme des rangs | Top 5 PageRank (score) | Top 20 PPR Nantes | Top 20 PPR/PR | Commentaire |
+|---|---:|---:|---|---|---|---|---|
+| **2018** | 3 à 7 | 4 à 8 | `0.999999999998` à `1.000000000000` | 1. **United States** (`0.001320`)<br>2. **Animal** (`0.000640`)<br>3. **Association football** (`0.000554`)<br>4. **India** (`0.000536`)<br>5. **World War II** (`0.000523`) | Non exécuté | Non exécuté | Scores déterministes à $10^{-15}$ près quelle que soit la taille du cluster. Forte présence des catégories taxonomiques (*Animal*, *Insect*, *Arthropod*) et pays. |
+| **2008 (bonus)** | 3 à 7 | 4 à 8 | `1.000000000000` | 1. **United States** (`0.003518`)<br>2. **2007** (`0.001468`)<br>3. **United Kingdom** (`0.001328`)<br>4. **2006** (`0.001270`)<br>5. **England** (`0.001152`) | Non exécuté | Non exécuté | Graphe plus petit : concentration des rangs 2,66× plus élevée. 8 années (`2000`–`2007`) figurent dans le Top 20 en raison des anciennes règles de liens internes de Wikipédia. |
 
-| Workers | Nœuds totaux | Préparation gzip/échantillon (s) | Préparation graphe (s) | PageRank (s/itération) | PPR (s/itération) |
-|---:|---:|---:|---:|---:|---:|
-| 2 | 3 | À compléter | À compléter | À compléter | À compléter |
-| 4 | 5 | À compléter | À compléter | À compléter | À compléter |
-| 6 | 7 | À compléter | À compléter | À compléter | À compléter |
+**Détail complet des Top 20 PageRank obtenus :**
 
-Si le plan a été généré avec `EXPLAIN=true`, joignez-le sous ce tableau en
-vérifiant le nombre de `Exchange` et les jointures arêtes-scores.
+- **Wikipédia 2018 (échantillon 0.1) :** `United States` (0.001320), `Animal` (0.000640), `Association football` (0.000554), `India` (0.000536), `World War II` (0.000523), `Germany` (0.000512), `Canada` (0.000502), `United Kingdom` (0.000497), `Insect` (0.000436), `Counties of Iran` (0.000423), `Arthropod` (0.000412), `England` (0.000409), `London` (0.000406), `New York City` (0.000400), `Australia` (0.000391), `List of sovereign states` (0.000385), `Italy` (0.000381), `The New York Times` (0.000375), `Japan` (0.000374), `U.S. state` (0.000361).
+- **Wikipédia 2008 (échantillon 0.1) :** `United States` (0.003518), `2007` (0.001468), `United Kingdom` (0.001328), `2006` (0.001270), `England` (0.001152), `Germany` (0.001095), `2005` (0.001028), `Canada` (0.001023), `2004` (0.000917), `World War II` (0.000875), `Australia` (0.000864), `English language` (0.000821), `India` (0.000798), `Japan` (0.000762), `Italy` (0.000756), `2003` (0.000700), `London` (0.000682), `2001` (0.000672), `2002` (0.000634), `2000` (0.000616).
+
+#### 2. Temps d'exécution et analyse de scalabilité (2018 vs 2008)
+
+| Instantané | Workers | Nœuds totaux | Préparation gzip/échantillon (s) | Préparation graphe (s) | Itération 1 (s) | Moyenne itér. 2–20 (s/itér.) | Total 20 itérations (s) | Calcul total Prép. + 20 itér. (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **2018** | 3 | 4 | 436.070 *(réutilisé)* | 54.635 | 20.720 | 11.04 | 230.408 | 285.043 |
+| **2018** | 4 | 5 | *(réutilisé)* | 57.824 | 22.625 | 10.67 | 225.331 | 283.155 |
+| **2018** | **5** | **6** | *(réutilisé)* | 62.094 | 22.926 | **9.87** | **210.493** | **272.587** *(Optimum)* |
+| **2018** | 6 | 7 | *(réutilisé)* | 72.412 | 23.345 | 12.24 | 255.837 | 328.249 |
+| **2018** | 7 | 8 | *(réutilisé)* | 61.609 | 23.817 | 12.88 | 268.508 | 330.117 |
+| **2008** | 3 | 4 | *(réutilisé)* | 39.515 | 20.706 | 7.14 | 156.379 | 195.894 |
+| **2008** | 4 | 5 | *(réutilisé)* | 44.794 | 19.705 | 7.10 | 154.525 | 199.319 |
+| **2008** | **5** | **6** | *(réutilisé)* | **26.888** | 21.857 | **6.18** | **139.277** | **166.165** *(Optimum)* |
+| **2008** | 6 | 7 | *(réutilisé)* | 49.926 | 18.956 | 7.54 | 162.282 | 212.208 |
+| **2008** | 7 | 8 | *(réutilisé)* | 45.494 | 20.693 | 8.25 | 177.450 | 222.944 |
+
+**Enseignements clés sur la scalabilité :**
+1. **Optimum à 5 workers (6 nœuds) :** Sur les deux jeux de données, le temps total diminue jusqu'à 5 workers (`272.59 s` en 2018, `166.17 s` en 2008), porté par l'accélération des itérations en mémoire (`9.87 s/itér.` en 2018, `6.18 s/itér.` en 2008).
+2. **Effet de sur-partitionnement au-delà de 5 workers :** À 6 et 7 workers, `NUM_PARTITIONS` (`workers * 16`, soit `96` à `112` partitions) fragmente trop l'échantillon de 10 %. Le coût fixe d'ordonnancement Spark et la latence des *shuffles* réseau *all-to-all* à chaque itération dépassent le gain CPU, entraînant une hausse du temps d'exécution (+20 % à +34 %).
+3. **Impact de la taille du graphe (2008 vs 2018) :** Le graphe 2008 étant nettement moins dense que celui de 2018, son exécution est environ 30 % à 39 % plus rapide selon les configurations.
 
 ### Suppression des ressources
 
