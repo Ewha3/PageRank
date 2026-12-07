@@ -29,7 +29,7 @@ RUN_ID=$(date +%Y%m%d-%H%M%S)
 DATASET_NAME="enwiki.wikilink_graph.${YEAR}-03-01.csv.gz"
 DATASET_URL="https://zenodo.org/records/2539424/files/${DATASET_NAME}?download=1"
 SOURCE_PATH="${BUCKET}/source/${DATASET_NAME}"
-PREPARED_PATH="${BUCKET}/prepared/${YEAR}/${RUN_ID}"
+PREPARED_DATA_PATH="${BUCKET}/prepared/${YEAR}/${RUN_ID}"
 DATASET_FILE=
 
 # Track the active cluster so the exit handler can remove it after failures.
@@ -116,7 +116,7 @@ else
 fi
 
 # Use a temporary Dataproc cluster to read the unsplittable gzip, sample it,
-# and write parallel uncompressed shards for the benchmark runs.
+# and write parallel uncompressed shards for the benchmark run.
 mkdir -p results
 PREP_LOG="results/${YEAR}-prepare-${RUN_ID}.log"
 CLUSTER="pagerank-prepare-${RUN_ID}"
@@ -136,7 +136,7 @@ gcloud dataproc jobs submit pyspark src/prepare_data.py \
   --py-files=src/load.py \
   -- \
   --input-path "$SOURCE_PATH" \
-  --output-path "$PREPARED_PATH" \
+  --output-path "$PREPARED_DATA_PATH" \
   --portion "$PORTION" \
   --num-partitions "$PREP_PARTITIONS" \
   --seed 42 2>&1 | tee "$PREP_LOG"
@@ -170,7 +170,7 @@ gcloud dataproc jobs submit pyspark src/main.py \
   --cluster="$CLUSTER" --region="$REGION" --project="$PROJECT" \
   --py-files=src/load.py,src/pagerank.py \
   -- \
-  --input-path "$PREPARED_PATH" \
+  --input-path "$PREPARED_DATA_PATH" \
   --portion 1 \
   --iterations "$ITERATIONS" \
   --algorithm "$MAIN_ALGORITHM" \

@@ -40,7 +40,7 @@ def main(argv=None):
                 time.perf_counter() - started
             )
         )
-        print("PREPARED_PATH={0}".format(args.output_path))
+        print("PREPARED_DATA_PATH={0}".format(args.output_path))
         return args.output_path
 
     try:

@@ -1,12 +1,13 @@
-# PageRank Wikipedia avec PySpark
+# PageRank Wikipedia 2026-2027
 
-## Groupe et rendu
+XMS3IU020 - Gestion des données distribuées à large échelle
 
-- Membres : Arthur CHEVREUX, Ewen HAMONO
+Arthur CHEVREUX, Ewen HAMONO - M2 ATAL
+
 
 ## Spécifications et algorithmes
 
-Les calculs sont faits avec les DataFrames PySpark, sans RDD ni GraphFrames.
+Les calculs sont faits avec les DataFrames PySpark.
 L’ensemble des sommets est formé des identifiants source et cible présents dans
 les liens. Les liens sortants déterminent le degré de sortie, et les pages sans
 lien sortant sont conservées.
@@ -24,56 +25,53 @@ contrôle que la somme des scores vaut 1 (tolérance `1e-6`).
 
 Le rapport `PPR/PR` est calculé pour les deux scores du même graphe. Par défaut,
 les pages avec `PPR < 1e-8` sont exclues du classement du rapport : leur
-probabilité individuelle est inférieure à un cent-millionième de la masse
-totale et le quotient pourrait sinon être dominé par des scores PPR
+probabilité individuelle est trop basse et le quotient pourrait être dominé par des scores PPR
 négligeables. Ce seuil est réglable avec `--ratio-min-ppr`.
-
-## Installation et lancement local
-
-Installez Python et Java, puis toutes les dépendances :
-
-```sh
-python -m pip install -r requirements.txt
-```
-
-Lancer les deux classements et le rapport sur un échantillon de 10 % :
-
-```sh
-python src/main.py --year 2018 --portion 0.1 --master "local[*]" --explain
-```
-
-Le PPR seul est aussi disponible avec `--algorithm ppr`. Nantes est l’ID
-`67453`. Pour tester le chargement et afficher le début du DataFrame sans faire
-les calculs :
-
-```sh
-python src/load.py --year 2018 --portion 0.1 --master "local[*]"
-```
 
 ## Lecture, partitionnement et lignée
 
-Le fichier source `.csv.gz` est non découpable : sa première lecture est donc
-faite par un seul lecteur Spark. `src/prepare_data.py` échantillonne une fois le
-snapshot, le décompresse et écrit des fichiers TSV non compressés en parallèle
-sur GCS (`96` partitions par défaut avec la graine `42`). Il est désormais
-possible de réutiliser un jeu de données déjà préparé sur GCS en passant la
-variable d'environnement `PREPARED_PATH` à `run_dataproc.sh`, évitant ainsi de
-relancer cette étape à chaque test.
+L'archive `.csv.gz` ne peut pas être lue en parallèle : Spark la lit donc avec
+un seul lecteur. Le script conserve l'archive dans un bucket GCS; aux lancements
+suivants, il la relit depuis ce bucket sans la télécharger de nouveau.
+`src/prepare_data.py` extrait ensuite l'échantillon demandé et l'écrit en
+fichiers TSV non compressés répartis sur GCS (`96` partitions par défaut, avec
+la graine `42`). Ces fichiers servent au calcul dans le même lancement et sont
+recréés au lancement suivant.
 
 Pour le calcul, les arêtes sont redistribuées et triées par source; les scores
 sont partitionnés par identifiant de page (`NUM_PARTITIONS = workers * 16`). La
 jointure arêtes-scores et la détection des pages pendantes utilisent ces clés
-co-partitionnées. La masse pendante est ajoutée sous une clé sentinelle, puis
-agrégée avec les contributions par destination : l’agrégation des contributions
-produit le shuffle d’itération.
+co-partitionnées.
 
-Le plan physique compact est affiché avec `--explain` (mode `simple`) sur la
-première itération. L’AQE est désactivée afin que Spark ne modifie pas le
-partitionnement entre itérations. Afin d'éviter l'explosion exponentielle de
-l'arbre logique Catalyst (*lineage explosion* menant à un `OutOfMemoryError: Java heap space` sur le driver vers la 10e itération), chaque nouveau DataFrame
-de rangs tronque sa lignée via `.localCheckpoint(eager=False)` avant d'être
-matérialisé avec `.persist()` et de libérer l'itération précédente avec
-`.unpersist()`.
+Le plan physique est affiché avec `--explain` (mode `simple`) sur la première
+itération. Extrait du plan réel de l'exécution 2018 à 6 workers
+([log complet](./results/2018-comparison-workers-6-portion-1-20261207-100651.log)) :
+
+```text
+*(9) HashAggregate(keys=[page_id#491L], functions=[sum(contribution#492)])
++- Exchange hashpartitioning(page_id#491L, 112), ENSURE_REQUIREMENTS
+   +- *(8) HashAggregate(keys=[page_id#491L], functions=[partial_sum(contribution#492)])
+      +- Union
+         :- Project [destination#9L AS page_id#491L, rank#380 / out_degree#14L AS contribution#492]
+         :  +- SortMergeJoin [page_id#118L], [source#8L], Inner
+         :     :- Sort [page_id#118L ASC NULLS FIRST]
+         :     :  +- InMemoryTableScan [page_id#118L, rank#380]
+         :     +- InMemoryTableScan [source#8L, destination#9L, out_degree#14L]
+         :- Project [page_id#118L, 0.0 AS contribution#495]
+         :  +- InMemoryTableScan [page_id#118L]
+         +- Project [-1 AS page_id#477L, rank#506 AS contribution#478]
+            +- SortMergeJoin [page_id#505L], [source#8L], LeftAnti
+               :- Scan ExistingRDD[page_id#505L,rank#506]
+               +- InMemoryTableScan [source#8L]
+```
+
+Le seul `Exchange` de l'itération est celui qui redistribue les contributions
+par page de destination avant leur agrégation. Les jointures rangs/arêtes et
+rangs/pages pendantes n'introduisent pas d'`Exchange` dans l'itération : leurs
+entrées sont co-partitionnées. Le plan complet contient aussi des `Exchange`
+dans les plans internes des `InMemoryRelation`; ils correspondent à la
+préparation du graphe, matérialisée avant les itérations, et non à des shuffles
+répétés à chaque tour.
 
 Le temps de préparation initial (`DATA_PREPARATION_SECONDS`), le
 prétraitement du graphe (`GRAPH_PREPARATION_SECONDS`) et chaque itération
@@ -91,11 +89,12 @@ gcloud config set project PROJECT_ID
 ```
 
 Le compte doit avoir les droits de création Dataproc et de gestion du bucket
-Cloud Storage. Dataproc exige au moins deux workers, en plus du master : un
-cluster doit donc avoir au minimum **3 nœuds au total** (1 master + 2 workers).
-Le premier argument du script (`WORKER_COUNT`) correspond au nombre de workers,
-sans compter le master. Il accepte de **2 à 7 workers**, soit **3 à 8 nœuds au
-total**. Avec `e2-standard-4` (4 vCPU par nœud), cela représente de 12 à 32 vCPU.
+Cloud Storage. Le sujet demande des clusters de 2, 4 et 6 nœuds. Dataproc
+n'accepte pas un cluster avec seulement 1 master + 1 worker : nous avons
+donc utilisé 1 master + le nombre demandé de workers, soit 3, 5 et 7 nœuds
+au total pour les configurations 2, 4 et 6. Le premier argument du script
+(`WORKER_COUNT`) désigne les workers, sans compter le master. Avec `e2-standard-4` (4 vCPU par
+nœud), la limite de 32 vCPU est respectée.
 
 ```sh
 bash src/run_dataproc.sh 5 1.0 2018
@@ -105,16 +104,16 @@ Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `2`
 workers (3 nœuds au total), une portion de `0.1`, l’année `2018` et l’algorithme
 `pagerank`. Le dernier argument choisit `pagerank`, `ppr` ou `comparison`.
 `comparison` lance les deux calculs et affiche aussi le classement PPR/PR.
-Exemple pour réutiliser un échantillon déjà préparé et lancer le rapport sur
-4 workers (1 master + 4 workers, soit 5 nœuds au total) :
+Exemple pour lancer les deux calculs et le rapport sur 4 workers (1 master + 4
+workers, soit 5 nœuds au total) :
 
 ```sh
-PREPARED_PATH=gs://PROJECT_ID-pagerank/prepared/2018/20261204-110359 bash src/run_dataproc.sh 4 1.0 2018 comparison
+bash src/run_dataproc.sh 4 1.0 2018 comparison
 ```
 
-Le script prépare le snapshot choisi sur un cluster temporaire (sauf si
-`PREPARED_PATH` est défini), puis exécute le calcul choisi sur **une seule
-configuration** de cluster. Le seuil du rapport est réglable avec la variable
+Le script prépare le snapshot choisi sur un cluster temporaire, puis exécute le
+calcul choisi sur **une seule configuration** de cluster. Le seuil du rapport
+est réglable avec la variable
 `RATIO_MIN_PPR` (défaut `1e-8`). L’option `--explain` est activée par défaut
 pour afficher le plan physique de la première itération; définissez
 `EXPLAIN=false` pour la désactiver. Le master et chaque worker
@@ -135,11 +134,9 @@ bash src/run_dataproc.sh 4 1.0 2008
 ### Résultats des exécutions Google Cloud
 
 Les classements récents utilisent les instantanés complets (`portion=1.0`) et
-20 itérations. Les temps de benchmark plus anciens, indiqués séparément,
-proviennent d'un échantillon `portion=0.1`. Les calculs ont été exécutés sur des
-clusters `e2-standard-4` (`NODE_COUNT` = 1 master + `WORKERS`).
+20 itérations. Les calculs ont été exécutés sur des clusters `e2-standard-4` (`NODE_COUNT` = 1 master + `WORKERS`).
 
-#### 1. Classements complets (`portion=1.0`)
+#### 1. Classements complets
 
 Le classement 2018 provient de l'exécution `comparison` à 6 workers, qui calcule
 PageRank, PPR depuis Nantes (`page_id=67453`) et le rapport PPR/PR. Le classement
@@ -151,9 +148,9 @@ PageRank 2008 provient de l'exécution à 6 workers. Les sommes des scores valen
 | 2018 | 6 | `1.000000000000` | United States (`0.00141488329493`), World War II (`0.000655100887725`), United Kingdom (`0.000618781717648`), Germany (`0.000557521686340`), The New York Times (`0.000527306437957`) | Nantes (`0.152199469919`), Departments of France (`0.00190914550707`), Communes of France (`0.00169093231053`), Paris (`0.00122190766034`), World War II (`0.00106060517552`) | Nantes (`14066.49`), Château des Ducs de Bretagne (`8275.60`), Ile de Nantes (`8275.60`), Brittany (region) (`8275.60`), West France (`7851.29`) |
 | 2008 (bonus) | 6 | `1.000000000000` | United States (`0.00349879027990`), United Kingdom (`0.00141233775915`), 2007 (`0.00129392051845`), Germany (`0.00119909448783`), 2006 (`0.00118278857431`) | Non exécuté | Non exécuté |
 
-Les tableaux détaillés des quatre classements sont fournis ci-dessous. Le rapport
-PPR/PR est trié par ratio décroissant et exclut les pages dont le PPR est
-inférieur à `1e-8`.
+Les tableaux détaillés des quatre classements sont fournis dans les dépliants
+ci-dessous. Le rapport PPR/PR est trié par ratio décroissant et exclut les
+pages dont le PPR est inférieur à `1e-8`.
 
 <details>
 <summary><strong>PageRank 2018 — Top 20</strong></summary>
@@ -263,25 +260,38 @@ inférieur à `1e-8`.
 | 20 | 2001 (`34551`) | `0.0006031943727287122` |
 </details>
 
-#### 2. Temps d'exécution et analyse de scalabilité (`portion=1.0`, 20 itérations)
+**Interprétation des classements :** en 2018, les États-Unis arrivent en tête
+du PageRank classique (`0.001415`) : c'est l'entité la plus centrale du graphe. 
+Le PPR brut place Nantes très nettement en tête, mais les
+places suivantes mêlent des éléments qui lui sont liés à des pages globalement centrales comme Paris et la Seconde Guerre
+mondiale. Le rapport PPR/PR fait davantage ressortir les pages spécifiques à
+Nantes (Île de Nantes, Tour Bretagne) en rapportant leur
+score local à leur centralité générale. Pour 2008, les pages d'années (2007,
+2006, 2005...) sont particulièrement visibles dans le top PageRank, alors
+qu'elles ne figurent plus dans le top 20 de 2018.
 
-Les temps ci-dessous viennent des exécutions complètes dans `results/`. Le
-temps total de calcul additionne la préparation du graphe et les 20 itérations;
-il n'inclut pas la préparation préalable des fichiers sur GCS. Les lignes
-marquées `comparison` utilisent la même exécution combinée à 6 workers pour
-PageRank et PPR.
+#### 2. Temps d'exécution (`portion=1.0`, 20 itérations)
 
-| Instantané | Algorithme | Workers | Préparation graphe (s) | Itération 1 (s) | Moy. itérations 2–20 (s/itér.) | Somme 20 itérations (s) | Calcul total (s) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| 2018 | PageRank | 2 | 141.860 | 52.603 | 51.684 | 1034.599 | 1176.459 |
-| 2018 | PageRank | 4 | 130.384 | 37.139 | 38.266 | 764.193 | 894.577 |
-| 2018 | PageRank (`comparison`) | 6 | 109.456 | 40.059 | 27.067 | 554.335 | 663.791 |
-| 2018 | PPR | 2 | 200.778 | 76.839 | 71.554 | 1436.372 | 1637.150 |
-| 2018 | PPR | 4 | 132.650 | 46.225 | 38.874 | 784.826 | 917.476 |
-| 2018 | PPR (`comparison`) | 6 | 109.456 | 31.209 | 25.528 | 516.248 | 625.704 |
-| 2008 | PageRank | 2 | 63.222 | 21.491 | 12.788 | 264.463 | 327.685 |
-| 2008 | PageRank | 4 | 63.495 | 22.923 | 20.285 | 408.340 | 471.835 |
-| 2008 | PageRank | 6 | 67.420 | 20.564 | 9.964 | 209.885 | 277.305 |
+Les temps ci-dessous viennent des exécutions complètes dans `results/`. La
+préparation des fichiers sur GCS (`DATA_PREPARATION_SECONDS`: lecture,
+échantillonnage, repartitionnement et écriture des fichiers TSV) est donnée
+séparément de la préparation du graphe et des itérations. Le « calcul total »
+additionne la préparation du graphe et les 20 itérations, mais exclut la
+préparation des fichiers sur GCS. Les lignes `comparison` à 6 workers partagent
+une même préparation des données et un même calcul du graphe pour PageRank et
+PPR.
+
+| Instantané | Algorithme | Workers | Nœuds totaux | Préparation fichiers GCS (s) | Préparation graphe (s) | Itération 1 (s) | Moy. itérations 2–20 (s/itér.) | Somme 20 itérations (s) | Calcul total (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2018 | PageRank | 2 | 3 | 674.987 | 141.860 | 52.603 | 51.684 | 1034.599 | 1176.459 |
+| 2018 | PageRank | 4 | 5 | 591.554 | 130.384 | 37.139 | 38.266 | 764.193 | 894.577 |
+| 2018 | PageRank (`comparison`) | 6 | 7 | 569.081 | 109.456 | 40.059 | 27.067 | 554.335 | 663.791 |
+| 2018 | PPR | 2 | 3 | 578.270 | 200.778 | 76.839 | 71.554 | 1436.372 | 1637.150 |
+| 2018 | PPR | 4 | 5 | 592.590 | 132.650 | 46.225 | 38.874 | 784.826 | 917.476 |
+| 2018 | PPR (`comparison`) | 6 | 7 | 569.081 | 109.456 | 31.209 | 25.528 | 516.248 | 625.704 |
+| 2008 | PageRank | 2 | 3 | 219.099 | 63.222 | 21.491 | 12.788 | 264.463 | 327.685 |
+| 2008 | PageRank | 4 | 5 | 130.969 | 63.495 | 22.923 | 20.285 | 408.340 | 471.835 |
+| 2008 | PageRank | 6 | 7 | 185.318 | 67.420 | 20.564 | 9.964 | 209.885 | 277.305 |
 
 **Interprétation de la scalabilité :**
 - **2018 :** Les 6 workers donnent le temps de calcul le plus court pour
@@ -290,25 +300,6 @@ PageRank et PPR.
 - **2008 :** Le meilleur temps mesuré est à 6 workers (`277.305 s`). Le run à
   4 workers est plus lent qu'à 2 (`471.835 s` contre `327.685 s`), ce qui montre
   que l'ajout de workers ne garantit pas une accélération sur chaque exécution.
-- Ces mesures couvrent uniquement les configurations présentes dans les logs
-  complets (`2`, `4` et `6` workers); elles ne permettent pas de conclure sur
-  une configuration intermédiaire ni sur les performances de PPR en 2008.
-
-### Suppression des ressources
-
-Le script supprime les clusters après les jobs. Si une exécution est
-interrompue, ouvrez **Google Cloud Console > Dataproc > Clusters**, sélectionnez
-la région utilisée (`europe-west1` par défaut), puis le cluster et **Delete**.
-Depuis Cloud Shell :
-
-```sh
-gcloud dataproc clusters list --region=europe-west1
-gcloud dataproc clusters delete CLUSTER_NAME --region=europe-west1 --project=PROJECT_ID
-```
-
-Le bucket et les données restent présents après la suppression des clusters.
-Supprimez-les séparément quand ils ne sont plus nécessaires :
-
-```sh
-gcloud storage rm --recursive gs://PROJECT_ID-pagerank
-```
+- Ces mesures couvrent les configurations de 2, 4 et 6 workers (soit 3, 5 et
+  7 nœuds au total); elles ne permettent pas de conclure sur une configuration
+  intermédiaire ni sur les performances de PPR en 2008.
