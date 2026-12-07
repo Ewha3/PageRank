@@ -1,0 +1,21 @@
+Job [03c6cb21aad1423489ffdb2cfc7dc24c] submitted.
+Waiting for job output...
+26/12/07 10:08:33 INFO SparkEnv: Registering MapOutputTracker
+26/12/07 10:08:33 INFO SparkEnv: Registering BlockManagerMaster
+26/12/07 10:08:33 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/07 10:08:33 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/07 10:08:34 INFO MetricsConfig: Loaded properties from hadoop-metrics2.properties
+26/12/07 10:08:34 INFO MetricsSystemImpl: Scheduled Metric snapshot period at 10 second(s).
+26/12/07 10:08:34 INFO MetricsSystemImpl: google-hadoop-file-system metrics system started
+26/12/07 10:08:34 INFO DataprocSparkPlugin: Registered 188 driver metrics
+26/12/07 10:08:35 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at pagerank-7w-20261207-095658-m.europe-west1-b.c.bigdata2027-516709.internal./10.132.0.59:8032
+26/12/07 10:08:35 INFO AHSProxy: Connecting to Application History server at pagerank-7w-20261207-095658-m.europe-west1-b.c.bigdata2027-516709.internal./10.132.0.59:10200
+26/12/07 10:08:37 INFO Configuration: resource-types.xml not found
+26/12/07 10:08:37 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+26/12/07 10:08:39 INFO YarnClientImpl: Submitted application application_1796638057220_0001
+26/12/07 10:08:41 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at pagerank-7w-20261207-095658-m.europe-west1-b.c.bigdata2027-516709.internal./10.132.0.59:8030
+26/12/07 10:08:43 INFO GoogleCloudStorageImpl: Ignoring exception of type GoogleJsonResponseException; verified object already exists with desired state.
+26/12/07 10:08:43 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-127634478342-vswrbzim/2e101558-ddd0-4bda-976f-f9c1cc0c9d01/spark-job-history/application_1796638057220_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES" ]
+26/12/07 10:08:49 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:09:03 INFO GhfsGlobalStorageStatistics: periodic connector metrics: {action_http_delete_request=3, action_http_delete_request_duration=114, action_http_delete_request_max=45, action_http_delete_request_mean=38, action_http_delete_request_min=33, action_http_post_request=8, action_http_post_request_duration=520, action_http_post_request_max=109, action_http_post_request_mean=65, action_http_post_request_min=34, action_http_put_request=4, action_http_put_request_duration=371, action_http_put_request_max=116, action_http_put_request_mean=92, action_http_put_request_min=80, directories_created=1, files_created=1, gcs_api_client_non_found_response_count=22, gcs_api_client_precondition_failed_response_count=1, gcs_api_client_side_error_count=23, gcs_api_time=2450, gcs_api_total_request_count=49, gcs_connector_time=2469, gcs_get_other_request=3, gcs_list_dir_request=1, gcs_list_dir_request_duration=27, gcs_list_dir_request_max=27, gcs_list_dir_request_mean=27, gcs_list_dir_request_min=27, gcs_list_file_request=5, gcs_list_file_request_duration=360, gcs_list_file_request_max=227, gcs_list_file_request_mean=72, gcs_list_file_request_min=17, gcs_metadata_request=24, gcs_metadata_request_duration=967, gcs_metadata_request_max=238, gcs_metadata_request_mean=40, gcs_metadata_request_min=22, gs_filesystem_create=4, gs_filesystem_initialize=3, op_create=1, op_create_duration=102, op_create_max=102, op_create_mean=102, op_create_min=102, op_exists=2, op_get_file_status=4, op_get_file_status_duration=903, op_get_file_status_max=765, op_get_file_status_mean=225, op_get_file_status_min=34, op_get_list_status_result_size=97, op_hflush=15, op_hflush_duration=1204, op_hflush_max=335, op_hflush_mean=80, op_list_status=1, op_list_status_duration=53, op_list_status_max=53, op_list_status_mean=53, op_list_status_min=53, op_mkdirs=1, op_mkdirs_duration=207, op_mkdirs_max=207, op_mkdirs_mean=207, op_mkdirs_min=207, stream_write_bytes=141825, uptimeSeconds=35}
+[CONTEXT ratelimit_period="5 MINUTES" ]
