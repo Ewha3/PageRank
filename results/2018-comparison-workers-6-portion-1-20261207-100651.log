@@ -1,0 +1,444 @@
+Job [dadff7c9526545aab45e38e7d02bfb04] submitted.
+Waiting for job output...
+26/12/07 10:26:01 INFO SparkEnv: Registering MapOutputTracker
+26/12/07 10:26:01 INFO SparkEnv: Registering BlockManagerMaster
+26/12/07 10:26:01 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/07 10:26:02 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/07 10:26:03 INFO MetricsConfig: Loaded properties from hadoop-metrics2.properties
+26/12/07 10:26:03 INFO MetricsSystemImpl: Scheduled Metric snapshot period at 10 second(s).
+26/12/07 10:26:03 INFO MetricsSystemImpl: google-hadoop-file-system metrics system started
+26/12/07 10:26:03 INFO DataprocSparkPlugin: Registered 188 driver metrics
+26/12/07 10:26:05 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at pagerank-6w-20261207-100651-m.europe-west1-b.c.bigdata2026-511012.internal./10.132.15.192:8032
+26/12/07 10:26:05 INFO AHSProxy: Connecting to Application History server at pagerank-6w-20261207-100651-m.europe-west1-b.c.bigdata2026-511012.internal./10.132.15.192:10200
+26/12/07 10:26:08 INFO Configuration: resource-types.xml not found
+26/12/07 10:26:08 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+26/12/07 10:26:11 INFO YarnClientImpl: Submitted application application_1796639081257_0001
+26/12/07 10:26:12 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at pagerank-6w-20261207-100651-m.europe-west1-b.c.bigdata2026-511012.internal./10.132.15.192:8030
+26/12/07 10:26:15 INFO GoogleCloudStorageImpl: Ignoring exception of type GoogleJsonResponseException; verified object already exists with desired state.
+26/12/07 10:26:16 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES" ]
+26/12/07 10:26:23 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:26:27 INFO GhfsGlobalStorageStatistics: periodic connector metrics: {action_http_delete_request=1, action_http_delete_request_duration=41, action_http_delete_request_max=41, action_http_delete_request_mean=41, action_http_delete_request_min=41, action_http_post_request=5, action_http_post_request_duration=299, action_http_post_request_max=97, action_http_post_request_mean=59, action_http_post_request_min=40, action_http_put_request=2, action_http_put_request_duration=168, action_http_put_request_max=85, action_http_put_request_mean=84, action_http_put_request_min=83, directories_created=1, files_created=1, gcs_api_client_non_found_response_count=16, gcs_api_client_precondition_failed_response_count=1, gcs_api_client_side_error_count=17, gcs_api_time=1903, gcs_api_total_request_count=33, gcs_connector_time=2610, gcs_get_other_request=1, gcs_list_dir_request=1, gcs_list_dir_request_duration=31, gcs_list_dir_request_max=31, gcs_list_dir_request_mean=31, gcs_list_dir_request_min=31, gcs_list_file_request=5, gcs_list_file_request_duration=414, gcs_list_file_request_max=272, gcs_list_file_request_mean=82, gcs_list_file_request_min=21, gcs_metadata_request=18, gcs_metadata_request_duration=899, gcs_metadata_request_max=274, gcs_metadata_request_mean=49, gcs_metadata_request_min=18, gs_filesystem_create=4, gs_filesystem_initialize=3, op_create=1, op_create_duration=167, op_create_max=167, op_create_mean=167, op_create_min=167, op_exists=2, op_get_file_status=4, op_get_file_status_duration=1377, op_get_file_status_max=1220, op_get_file_status_mean=344, op_get_file_status_min=36, op_get_list_status_result_size=97, op_hflush=9, op_hflush_duration=625, op_hflush_max=376, op_hflush_mean=69, op_list_status=1, op_list_status_duration=177, op_list_status_max=177, op_list_status_mean=177, op_list_status_min=177, op_mkdirs=1, op_mkdirs_duration=264, op_mkdirs_max=264, op_mkdirs_mean=264, op_mkdirs_min=264, stream_write_bytes=110758, uptimeSeconds=31}
+[CONTEXT ratelimit_period="5 MINUTES" ]
+26/12/07 10:27:48 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 28]" ]
+26/12/07 10:27:50 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+GRAPH_PREPARATION_SECONDS=109.456
+26/12/07 10:28:12 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:28:18 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+ITERATION_PHYSICAL_PLAN_BEGIN
+== Physical Plan ==
+InMemoryTableScan [page_id#491L, incoming_rank#517]
+   +- InMemoryRelation [page_id#491L, incoming_rank#517], StorageLevel(disk, memory, deserialized, 1 replicas)
+         +- *(9) HashAggregate(keys=[page_id#491L], functions=[sum(contribution#492)])
+            +- Exchange hashpartitioning(page_id#491L, 112), ENSURE_REQUIREMENTS, [plan_id=337]
+               +- *(8) HashAggregate(keys=[page_id#491L], functions=[partial_sum(contribution#492)])
+                  +- Union
+                     :- *(3) Project [destination#9L AS page_id#491L, (rank#380 / cast(out_degree#14L as double)) AS contribution#492]
+                     :  +- *(3) SortMergeJoin [page_id#118L], [source#8L], Inner
+                     :     :- *(1) Sort [page_id#118L ASC NULLS FIRST], false, 0
+                     :     :  +- *(1) Filter isnotnull(page_id#118L)
+                     :     :     +- InMemoryTableScan [page_id#118L, rank#380], [isnotnull(page_id#118L)]
+                     :     :           +- InMemoryRelation [page_id#118L, rank#380], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :     :                 +- *(1) Scan ExistingRDD[page_id#118L,rank#380]
+                     :     +- *(2) Filter isnotnull(source#8L)
+                     :        +- InMemoryTableScan [source#8L, destination#9L, out_degree#14L], [isnotnull(source#8L)]
+                     :              +- InMemoryRelation [source#8L, destination#9L, out_degree#14L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :                    +- Window [count(1) windowspecdefinition(source#8L, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS out_degree#14L], [source#8L]
+                     :                       +- *(2) Sort [source#8L ASC NULLS FIRST], false, 0
+                     :                          +- Exchange hashpartitioning(source#8L, 112), REPARTITION_BY_NUM, [plan_id=23]
+                     :                             +- *(1) Project [page_id_from#0L AS source#8L, page_id_to#2L AS destination#9L]
+                     :                                +- *(1) Filter (isnotnull(page_id_from#0L) AND isnotnull(page_id_to#2L))
+                     :                                   +- FileScan csv [page_id_from#0L,page_id_to#2L] Batched: false, DataFilters: [isnotnull(page_id_from#0L), isnotnull(page_id_to#2L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651], PartitionFilters: [], PushedFilters: [IsNotNull(page_id_from), IsNotNull(page_id_to)], ReadSchema: struct<page_id_from:bigint,page_id_to:bigint>
+                     :- *(4) Project [page_id#118L, 0.0 AS contribution#495]
+                     :  +- InMemoryTableScan [page_id#118L]
+                     :        +- InMemoryRelation [page_id#118L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :              +- *(5) HashAggregate(keys=[page_id#118L], functions=[])
+                     :                 +- Exchange hashpartitioning(page_id#118L, 112), ENSURE_REQUIREMENTS, [plan_id=110]
+                     :                    +- *(4) HashAggregate(keys=[page_id#118L], functions=[])
+                     :                       +- Union
+                     :                          :- *(1) Project [source#8L AS page_id#118L]
+                     :                          :  +- InMemoryTableScan [source#8L]
+                     :                          :        +- InMemoryRelation [source#8L, destination#9L, out_degree#14L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :                          :              +- Window [count(1) windowspecdefinition(source#8L, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS out_degree#14L], [source#8L]
+                     :                          :                 +- *(2) Sort [source#8L ASC NULLS FIRST], false, 0
+                     :                          :                    +- Exchange hashpartitioning(source#8L, 112), REPARTITION_BY_NUM, [plan_id=23]
+                     :                          :                       +- *(1) Project [page_id_from#0L AS source#8L, page_id_to#2L AS destination#9L]
+                     :                          :                          +- *(1) Filter (isnotnull(page_id_from#0L) AND isnotnull(page_id_to#2L))
+                     :                          :                             +- FileScan csv [page_id_from#0L,page_id_to#2L] Batched: false, DataFilters: [isnotnull(page_id_from#0L), isnotnull(page_id_to#2L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651], PartitionFilters: [], PushedFilters: [IsNotNull(page_id_from), IsNotNull(page_id_to)], ReadSchema: struct<page_id_from:bigint,page_id_to:bigint>
+                     :                          :- *(2) Project [destination#9L AS page_id#120L]
+                     :                          :  +- InMemoryTableScan [destination#9L]
+                     :                          :        +- InMemoryRelation [source#8L, destination#9L, out_degree#14L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :                          :              +- Window [count(1) windowspecdefinition(source#8L, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS out_degree#14L], [source#8L]
+                     :                          :                 +- *(2) Sort [source#8L ASC NULLS FIRST], false, 0
+                     :                          :                    +- Exchange hashpartitioning(source#8L, 112), REPARTITION_BY_NUM, [plan_id=23]
+                     :                          :                       +- *(1) Project [page_id_from#0L AS source#8L, page_id_to#2L AS destination#9L]
+                     :                          :                          +- *(1) Filter (isnotnull(page_id_from#0L) AND isnotnull(page_id_to#2L))
+                     :                          :                             +- FileScan csv [page_id_from#0L,page_id_to#2L] Batched: false, DataFilters: [isnotnull(page_id_from#0L), isnotnull(page_id_to#2L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651], PartitionFilters: [], PushedFilters: [IsNotNull(page_id_from), IsNotNull(page_id_to)], ReadSchema: struct<page_id_from:bigint,page_id_to:bigint>
+                     :                          +- *(3) Project [67453 AS page_id#130L]
+                     :                             +- *(3) Range (0, 1, step=1, splits=24)
+                     +- *(7) Project [-1 AS page_id#477L, rank#506 AS contribution#478]
+                        +- *(7) SortMergeJoin [page_id#505L], [source#8L], LeftAnti
+                           :- *(5) Sort [page_id#505L ASC NULLS FIRST], false, 0
+                           :  +- *(5) Scan ExistingRDD[page_id#505L,rank#506]
+                           +- *(6) Filter isnotnull(source#8L)
+                              +- InMemoryTableScan [source#8L], [isnotnull(source#8L)]
+                                    +- InMemoryRelation [source#8L, destination#9L, out_degree#14L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                                          +- Window [count(1) windowspecdefinition(source#8L, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS out_degree#14L], [source#8L]
+                                             +- *(2) Sort [source#8L ASC NULLS FIRST], false, 0
+                                                +- Exchange hashpartitioning(source#8L, 112), REPARTITION_BY_NUM, [plan_id=23]
+                                                   +- *(1) Project [page_id_from#0L AS source#8L, page_id_to#2L AS destination#9L]
+                                                      +- *(1) Filter (isnotnull(page_id_from#0L) AND isnotnull(page_id_to#2L))
+                                                         +- FileScan csv [page_id_from#0L,page_id_to#2L] Batched: false, DataFilters: [isnotnull(page_id_from#0L), isnotnull(page_id_to#2L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651], PartitionFilters: [], PushedFilters: [IsNotNull(page_id_from), IsNotNull(page_id_to)], ReadSchema: struct<page_id_from:bigint,page_id_to:bigint>
+
+
+ITERATION_PHYSICAL_PLAN_END
+26/12/07 10:28:53 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 28]" ]
+26/12/07 10:28:54 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_1_SECONDS=40.059
+26/12/07 10:28:58 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:29:28 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_2_SECONDS=33.446
+26/12/07 10:29:31 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:29:58 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 64]" ]
+26/12/07 10:29:58 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_3_SECONDS=30.514
+26/12/07 10:30:01 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:30:27 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_4_SECONDS=28.436
+26/12/07 10:30:30 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:30:53 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_5_SECONDS=26.143
+26/12/07 10:30:56 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:31:19 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 101]" ]
+26/12/07 10:31:19 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_6_SECONDS=26.241
+26/12/07 10:31:22 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:31:35 INFO GhfsGlobalStorageStatistics: periodic connector metrics: {action_http_delete_request=26, action_http_delete_request_duration=1069, action_http_delete_request_max=70, action_http_delete_request_mean=41, action_http_delete_request_min=29, action_http_post_request=54, action_http_post_request_duration=3349, action_http_post_request_max=129, action_http_post_request_mean=62, action_http_post_request_min=29, action_http_put_request=27, action_http_put_request_duration=2909, action_http_put_request_max=203, action_http_put_request_mean=107, action_http_put_request_min=69, directories_created=1, files_created=1, gcs_api_client_non_found_response_count=91, gcs_api_client_precondition_failed_response_count=1, gcs_api_client_side_error_count=92, gcs_api_time=12291, gcs_api_total_request_count=233, gcs_connector_time=10140, gcs_get_other_request=26, gcs_list_dir_request=1, gcs_list_dir_request_duration=31, gcs_list_dir_request_max=31, gcs_list_dir_request_mean=31, gcs_list_dir_request_min=31, gcs_list_file_request=5, gcs_list_file_request_duration=414, gcs_list_file_request_max=272, gcs_list_file_request_mean=82, gcs_list_file_request_min=21, gcs_metadata_request=93, gcs_metadata_request_duration=3813, gcs_metadata_request_max=274, gcs_metadata_request_mean=41, gcs_metadata_request_min=18, gs_filesystem_create=4, gs_filesystem_initialize=3, op_create=1, op_create_duration=167, op_create_max=167, op_create_mean=167, op_create_min=167, op_exists=2, op_get_file_status=4, op_get_file_status_duration=1377, op_get_file_status_max=1220, op_get_file_status_mean=344, op_get_file_status_min=36, op_get_list_status_result_size=97, op_hflush=284, op_hflush_duration=8155, op_hflush_max=383, op_hflush_mean=28, op_list_status=1, op_list_status_duration=177, op_list_status_max=177, op_list_status_mean=177, op_list_status_min=177, op_mkdirs=1, op_mkdirs_duration=264, op_mkdirs_max=264, op_mkdirs_mean=264, op_mkdirs_min=264, stream_write_bytes=37870869, uptimeSeconds=339}
+[CONTEXT ratelimit_period="5 MINUTES [skipped: 274]" ]
+26/12/07 10:31:44 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_7_SECONDS=24.429
+26/12/07 10:31:47 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:32:08 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_8_SECONDS=23.500
+26/12/07 10:32:10 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:32:32 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 101]" ]
+26/12/07 10:32:32 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_9_SECONDS=24.082
+26/12/07 10:32:34 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:32:58 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_10_SECONDS=25.382
+26/12/07 10:33:00 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:33:22 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_11_SECONDS=24.275
+26/12/07 10:33:24 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:33:46 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 104]" ]
+26/12/07 10:33:46 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_12_SECONDS=24.659
+26/12/07 10:33:49 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:34:13 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_13_SECONDS=27.644
+26/12/07 10:34:16 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:34:41 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_14_SECONDS=27.610
+26/12/07 10:34:44 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:34:59 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 96]" ]
+26/12/07 10:35:08 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_15_SECONDS=27.219
+26/12/07 10:35:11 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:35:35 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_16_SECONDS=26.677
+26/12/07 10:35:38 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:36:01 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 65]" ]
+26/12/07 10:36:03 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_17_SECONDS=28.215
+26/12/07 10:36:06 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:36:30 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_18_SECONDS=27.088
+26/12/07 10:36:33 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:36:54 INFO GhfsGlobalStorageStatistics: periodic connector metrics: {action_http_delete_request=54, action_http_delete_request_duration=2299, action_http_delete_request_max=70, action_http_delete_request_mean=42, action_http_delete_request_min=29, action_http_post_request=110, action_http_post_request_duration=6724, action_http_post_request_max=129, action_http_post_request_mean=61, action_http_post_request_min=29, action_http_put_request=55, action_http_put_request_duration=5904, action_http_put_request_max=203, action_http_put_request_mean=107, action_http_put_request_min=69, directories_created=1, files_created=1, gcs_api_client_non_found_response_count=175, gcs_api_client_precondition_failed_response_count=1, gcs_api_client_side_error_count=176, gcs_api_time=23660, gcs_api_total_request_count=457, gcs_connector_time=18122, gcs_get_other_request=54, gcs_list_dir_request=1, gcs_list_dir_request_duration=31, gcs_list_dir_request_max=31, gcs_list_dir_request_mean=31, gcs_list_dir_request_min=31, gcs_list_file_request=5, gcs_list_file_request_duration=414, gcs_list_file_request_max=272, gcs_list_file_request_mean=82, gcs_list_file_request_min=21, gcs_metadata_request=177, gcs_metadata_request_duration=6910, gcs_metadata_request_max=274, gcs_metadata_request_mean=39, gcs_metadata_request_min=17, gs_filesystem_create=4, gs_filesystem_initialize=3, op_create=1, op_create_duration=167, op_create_max=167, op_create_mean=167, op_create_min=167, op_exists=2, op_get_file_status=4, op_get_file_status_duration=1377, op_get_file_status_max=1220, op_get_file_status_mean=344, op_get_file_status_min=36, op_get_list_status_result_size=97, op_hflush=721, op_hflush_duration=16137, op_hflush_max=383, op_hflush_mean=22, op_list_status=1, op_list_status_duration=177, op_list_status_max=177, op_list_status_mean=177, op_list_status_min=177, op_mkdirs=1, op_mkdirs_duration=264, op_mkdirs_max=264, op_mkdirs_mean=264, op_mkdirs_min=264, stream_write_bytes=100037591, uptimeSeconds=658}
+[CONTEXT ratelimit_period="5 MINUTES [skipped: 436]" ]
+26/12/07 10:36:58 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:37:01 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 92]" ]
+PAGERANK_ITERATION_19_SECONDS=28.621
+26/12/07 10:37:02 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:37:29 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PAGERANK_ITERATION_20_SECONDS=30.095
+PAGERANK_RANK_SUM=1.000000000000
+26/12/07 10:37:33 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:37:35 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+ITERATION_PHYSICAL_PLAN_BEGIN
+== Physical Plan ==
+InMemoryTableScan [page_id#10622L, incoming_rank#10648]
+   +- InMemoryRelation [page_id#10622L, incoming_rank#10648], StorageLevel(disk, memory, deserialized, 1 replicas)
+         +- *(9) HashAggregate(keys=[page_id#10622L], functions=[sum(contribution#10623)])
+            +- Exchange hashpartitioning(page_id#10622L, 112), ENSURE_REQUIREMENTS, [plan_id=4967]
+               +- *(8) HashAggregate(keys=[page_id#10622L], functions=[partial_sum(contribution#10623)])
+                  +- Union
+                     :- *(3) Project [destination#9L AS page_id#10622L, (rank#10511 / cast(out_degree#14L as double)) AS contribution#10623]
+                     :  +- *(3) SortMergeJoin [page_id#118L], [source#8L], Inner
+                     :     :- *(1) Sort [page_id#118L ASC NULLS FIRST], false, 0
+                     :     :  +- *(1) Filter isnotnull(page_id#118L)
+                     :     :     +- InMemoryTableScan [page_id#118L, rank#10511], [isnotnull(page_id#118L)]
+                     :     :           +- InMemoryRelation [page_id#118L, rank#10511], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :     :                 +- *(1) Scan ExistingRDD[page_id#118L,rank#10511]
+                     :     +- *(2) Filter isnotnull(source#8L)
+                     :        +- InMemoryTableScan [source#8L, destination#9L, out_degree#14L], [isnotnull(source#8L)]
+                     :              +- InMemoryRelation [source#8L, destination#9L, out_degree#14L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :                    +- Window [count(1) windowspecdefinition(source#8L, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS out_degree#14L], [source#8L]
+                     :                       +- *(2) Sort [source#8L ASC NULLS FIRST], false, 0
+                     :                          +- Exchange hashpartitioning(source#8L, 112), REPARTITION_BY_NUM, [plan_id=23]
+                     :                             +- *(1) Project [page_id_from#0L AS source#8L, page_id_to#2L AS destination#9L]
+                     :                                +- *(1) Filter (isnotnull(page_id_from#0L) AND isnotnull(page_id_to#2L))
+                     :                                   +- FileScan csv [page_id_from#0L,page_id_to#2L] Batched: false, DataFilters: [isnotnull(page_id_from#0L), isnotnull(page_id_to#2L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651], PartitionFilters: [], PushedFilters: [IsNotNull(page_id_from), IsNotNull(page_id_to)], ReadSchema: struct<page_id_from:bigint,page_id_to:bigint>
+                     :- *(4) Project [page_id#118L, 0.0 AS contribution#10626]
+                     :  +- InMemoryTableScan [page_id#118L]
+                     :        +- InMemoryRelation [page_id#118L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :              +- *(5) HashAggregate(keys=[page_id#118L], functions=[])
+                     :                 +- Exchange hashpartitioning(page_id#118L, 112), ENSURE_REQUIREMENTS, [plan_id=110]
+                     :                    +- *(4) HashAggregate(keys=[page_id#118L], functions=[])
+                     :                       +- Union
+                     :                          :- *(1) Project [source#8L AS page_id#118L]
+                     :                          :  +- InMemoryTableScan [source#8L]
+                     :                          :        +- InMemoryRelation [source#8L, destination#9L, out_degree#14L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :                          :              +- Window [count(1) windowspecdefinition(source#8L, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS out_degree#14L], [source#8L]
+                     :                          :                 +- *(2) Sort [source#8L ASC NULLS FIRST], false, 0
+                     :                          :                    +- Exchange hashpartitioning(source#8L, 112), REPARTITION_BY_NUM, [plan_id=23]
+                     :                          :                       +- *(1) Project [page_id_from#0L AS source#8L, page_id_to#2L AS destination#9L]
+                     :                          :                          +- *(1) Filter (isnotnull(page_id_from#0L) AND isnotnull(page_id_to#2L))
+                     :                          :                             +- FileScan csv [page_id_from#0L,page_id_to#2L] Batched: false, DataFilters: [isnotnull(page_id_from#0L), isnotnull(page_id_to#2L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651], PartitionFilters: [], PushedFilters: [IsNotNull(page_id_from), IsNotNull(page_id_to)], ReadSchema: struct<page_id_from:bigint,page_id_to:bigint>
+                     :                          :- *(2) Project [destination#9L AS page_id#120L]
+                     :                          :  +- InMemoryTableScan [destination#9L]
+                     :                          :        +- InMemoryRelation [source#8L, destination#9L, out_degree#14L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :                          :              +- Window [count(1) windowspecdefinition(source#8L, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS out_degree#14L], [source#8L]
+                     :                          :                 +- *(2) Sort [source#8L ASC NULLS FIRST], false, 0
+                     :                          :                    +- Exchange hashpartitioning(source#8L, 112), REPARTITION_BY_NUM, [plan_id=23]
+                     :                          :                       +- *(1) Project [page_id_from#0L AS source#8L, page_id_to#2L AS destination#9L]
+                     :                          :                          +- *(1) Filter (isnotnull(page_id_from#0L) AND isnotnull(page_id_to#2L))
+                     :                          :                             +- FileScan csv [page_id_from#0L,page_id_to#2L] Batched: false, DataFilters: [isnotnull(page_id_from#0L), isnotnull(page_id_to#2L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651], PartitionFilters: [], PushedFilters: [IsNotNull(page_id_from), IsNotNull(page_id_to)], ReadSchema: struct<page_id_from:bigint,page_id_to:bigint>
+                     :                          +- *(3) Project [67453 AS page_id#130L]
+                     :                             +- *(3) Range (0, 1, step=1, splits=24)
+                     +- *(7) Project [-1 AS page_id#10608L, rank#10637 AS contribution#10609]
+                        +- *(7) SortMergeJoin [page_id#10636L], [source#8L], LeftAnti
+                           :- *(5) Sort [page_id#10636L ASC NULLS FIRST], false, 0
+                           :  +- *(5) Scan ExistingRDD[page_id#10636L,rank#10637]
+                           +- *(6) Filter isnotnull(source#8L)
+                              +- InMemoryTableScan [source#8L], [isnotnull(source#8L)]
+                                    +- InMemoryRelation [source#8L, destination#9L, out_degree#14L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                                          +- Window [count(1) windowspecdefinition(source#8L, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS out_degree#14L], [source#8L]
+                                             +- *(2) Sort [source#8L ASC NULLS FIRST], false, 0
+                                                +- Exchange hashpartitioning(source#8L, 112), REPARTITION_BY_NUM, [plan_id=23]
+                                                   +- *(1) Project [page_id_from#0L AS source#8L, page_id_to#2L AS destination#9L]
+                                                      +- *(1) Filter (isnotnull(page_id_from#0L) AND isnotnull(page_id_to#2L))
+                                                         +- FileScan csv [page_id_from#0L,page_id_to#2L] Batched: false, DataFilters: [isnotnull(page_id_from#0L), isnotnull(page_id_to#2L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651], PartitionFilters: [], PushedFilters: [IsNotNull(page_id_from), IsNotNull(page_id_to)], ReadSchema: struct<page_id_from:bigint,page_id_to:bigint>
+
+
+ITERATION_PHYSICAL_PLAN_END
+26/12/07 10:38:03 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 70]" ]
+26/12/07 10:38:04 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_1_SECONDS=31.209
+26/12/07 10:38:07 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:38:33 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_2_SECONDS=28.599
+26/12/07 10:38:35 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:39:00 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_3_SECONDS=27.503
+26/12/07 10:39:03 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:39:24 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 111]" ]
+26/12/07 10:39:24 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_4_SECONDS=23.267
+26/12/07 10:39:26 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:39:46 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_5_SECONDS=21.946
+26/12/07 10:39:48 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:40:09 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_6_SECONDS=22.860
+26/12/07 10:40:11 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:40:28 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 99]" ]
+26/12/07 10:40:31 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_7_SECONDS=22.296
+26/12/07 10:40:33 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:40:53 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_8_SECONDS=22.478
+26/12/07 10:40:56 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:41:14 INFO RequestTracker: Detected high latency for [url=https://storage.googleapis.com/upload/storage/v1/b/dataproc-temp-europe-west1-840692978234-twjfum7j/o?ifGenerationMatch=0&name=40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/_GHFS_SYNC_TMP_FILE_application_1796639081257_0001.inprogress.76.4c4f295d-a0bf-4dbb-83e8-0528a86203e2&uploadType=resumable&upload_id=AEM5jnFX3_O-yfboNeVLLkAKcQNPObhw2WXF5ajEmkMSIu95KDvZ0UsZDbhrUC-vkaugmiZL62LKJwyejA14DIU9d4zlO6_8un0YKGriCXwdptt5; invocationId=gccl-invocation-id/01aa1308]. durationMs=343; method=PUT; thread=gcs-async-channel-pool-0 [CONTEXT ratelimit_period="10 SECONDS" ]
+26/12/07 10:41:14 INFO GhfsGlobalStorageStatistics: Detected potential high latency for operation op_hflush. latencyMs=518; previousMaxLatencyMs=404; operationCount=1117; context=gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress; thread=spark-listener-group-eventLog
+26/12/07 10:41:18 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_9_SECONDS=24.297
+26/12/07 10:41:20 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:41:42 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 102]" ]
+26/12/07 10:41:42 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_10_SECONDS=24.250
+26/12/07 10:41:44 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:42:03 INFO GhfsGlobalStorageStatistics: periodic connector metrics: {action_http_delete_request=79, action_http_delete_request_duration=3403, action_http_delete_request_max=109, action_http_delete_request_mean=43, action_http_delete_request_min=29, action_http_post_request=162, action_http_post_request_duration=9847, action_http_post_request_max=129, action_http_post_request_mean=60, action_http_post_request_min=29, action_http_put_request=81, action_http_put_request_duration=8777, action_http_put_request_max=343, action_http_put_request_mean=108, action_http_put_request_min=69, directories_created=1, files_created=1, gcs_api_client_non_found_response_count=253, gcs_api_client_precondition_failed_response_count=1, gcs_api_client_side_error_count=254, gcs_api_time=33779, gcs_api_total_request_count=665, gcs_connector_time=25236, gcs_get_other_request=80, gcs_list_dir_request=1, gcs_list_dir_request_duration=31, gcs_list_dir_request_max=31, gcs_list_dir_request_mean=31, gcs_list_dir_request_min=31, gcs_list_file_request=5, gcs_list_file_request_duration=414, gcs_list_file_request_max=272, gcs_list_file_request_mean=82, gcs_list_file_request_min=21, gcs_metadata_request=255, gcs_metadata_request_duration=9286, gcs_metadata_request_max=274, gcs_metadata_request_mean=36, gcs_metadata_request_min=16, gs_filesystem_create=4, gs_filesystem_initialize=3, op_create=1, op_create_duration=167, op_create_max=167, op_create_mean=167, op_create_min=167, op_exists=2, op_get_file_status=4, op_get_file_status_duration=1377, op_get_file_status_max=1220, op_get_file_status_mean=344, op_get_file_status_min=36, op_get_list_status_result_size=97, op_hflush=1190, op_hflush_duration=23251, op_hflush_max=518, op_hflush_mean=19, op_list_status=1, op_list_status_duration=177, op_list_status_max=177, op_list_status_mean=177, op_list_status_min=177, op_mkdirs=1, op_mkdirs_duration=264, op_mkdirs_max=264, op_mkdirs_mean=264, op_mkdirs_min=264, stream_write_bytes=163691807, uptimeSeconds=966}
+[CONTEXT ratelimit_period="5 MINUTES [skipped: 468]" ]
+26/12/07 10:42:07 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_11_SECONDS=24.987
+26/12/07 10:42:09 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:42:32 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_12_SECONDS=24.487
+26/12/07 10:42:34 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:42:53 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 102]" ]
+26/12/07 10:42:56 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_13_SECONDS=24.868
+26/12/07 10:42:59 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:43:21 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_14_SECONDS=25.155
+26/12/07 10:43:24 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:43:47 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_15_SECONDS=26.261
+26/12/07 10:43:50 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:44:14 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 105]" ]
+26/12/07 10:44:15 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_16_SECONDS=27.295
+26/12/07 10:44:17 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:44:43 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_17_SECONDS=28.757
+26/12/07 10:44:46 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:45:12 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:45:15 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 92]" ]
+PPR_ITERATION_18_SECONDS=28.851
+26/12/07 10:45:15 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:45:41 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_19_SECONDS=28.438
+26/12/07 10:45:43 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/07 10:46:08 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+PPR_ITERATION_20_SECONDS=28.444
+PPR_RANK_SUM=1.000000000000
+26/12/07 10:46:12 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+TOP_20_PAGERANK
+26/12/07 10:46:16 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 81]" ]
+26/12/07 10:47:37 INFO GhfsGlobalStorageStatistics: periodic connector metrics: {action_http_delete_request=101, action_http_delete_request_duration=4293, action_http_delete_request_max=109, action_http_delete_request_mean=42, action_http_delete_request_min=29, action_http_post_request=204, action_http_post_request_duration=12379, action_http_post_request_max=129, action_http_post_request_mean=60, action_http_post_request_min=29, action_http_put_request=102, action_http_put_request_duration=10848, action_http_put_request_max=343, action_http_put_request_mean=106, action_http_put_request_min=68, directories_created=1, files_created=1, gcs_api_client_non_found_response_count=316, gcs_api_client_precondition_failed_response_count=1, gcs_api_client_side_error_count=317, gcs_api_time=41769, gcs_api_total_request_count=833, gcs_connector_time=30665, gcs_get_other_request=101, gcs_list_dir_request=1, gcs_list_dir_request_duration=31, gcs_list_dir_request_max=31, gcs_list_dir_request_mean=31, gcs_list_dir_request_min=31, gcs_list_file_request=5, gcs_list_file_request_duration=414, gcs_list_file_request_max=272, gcs_list_file_request_mean=82, gcs_list_file_request_min=21, gcs_metadata_request=318, gcs_metadata_request_duration=11201, gcs_metadata_request_max=274, gcs_metadata_request_mean=35, gcs_metadata_request_min=16, gs_filesystem_create=4, gs_filesystem_initialize=3, op_create=1, op_create_duration=167, op_create_max=167, op_create_mean=167, op_create_min=167, op_exists=2, op_get_file_status=4, op_get_file_status_duration=1377, op_get_file_status_max=1220, op_get_file_status_mean=344, op_get_file_status_min=36, op_get_list_status_result_size=97, op_hflush=1586, op_hflush_duration=28680, op_hflush_max=518, op_hflush_mean=18, op_list_status=1, op_list_status_duration=177, op_list_status_max=177, op_list_status_mean=177, op_list_status_min=177, op_mkdirs=1, op_mkdirs_duration=264, op_mkdirs_max=264, op_mkdirs_mean=264, op_mkdirs_min=264, stream_write_bytes=215236572, uptimeSeconds=1301}
+[CONTEXT ratelimit_period="5 MINUTES [skipped: 395]" ]
+26/12/07 10:47:49 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 25]" ]
++--------+---------------------+---------------------+----------------------------------------------+
+|page_id |pagerank             |ppr                  |page_title                                    |
++--------+---------------------+---------------------+----------------------------------------------+
+|3434750 |0.001414883294931834 |0.0010377053333603774|United States                                 |
+|32927   |6.551008877245807E-4 |0.001060605175523894 |World War II                                  |
+|31717   |6.18781717648185E-4  |8.072891447702882E-4 |United Kingdom                                |
+|11867   |5.575216863403272E-4 |8.250646251481296E-4 |Germany                                       |
+|30680   |5.273064379573398E-4 |4.178393559916411E-4 |The New York Times                            |
+|10568   |5.261077848818749E-4 |2.2518120222307032E-4|Association football                          |
+|68253   |5.238665105954389E-4 |1.660978497796708E-4 |List of sovereign states                      |
+|273285  |5.001766668508523E-4 |1.393268891672792E-4 |Race and ethnicity in the United States Census|
+|14533   |4.917292979757143E-4 |2.98244785122715E-4  |India                                         |
+|5042916 |4.6866032976809367E-4|5.374988184975348E-4 |Canada                                        |
+|645042  |4.433850701017696E-4 |3.243029770931596E-4 |New York City                                 |
+|11039790|4.122546259189385E-4 |7.788203457840287E-5 |Animal                                        |
+|606848  |4.094745499291359E-4 |5.7519593614618E-4   |Catholic Church                               |
+|5405    |4.0642734649648716E-4|3.2180478658095946E-4|China                                         |
+|4689264 |3.970956273810133E-4 |2.579615064570532E-4 |Australia                                     |
+|14532   |3.87554410135772E-4  |6.886994125479665E-4 |Italy                                         |
+|17867   |3.850095413511156E-4 |5.575148792219654E-4 |London                                        |
+|15573   |3.826858376477721E-4 |2.3587775052872156E-4|Japan                                         |
+|25391   |3.79828210052948E-4  |2.4039681002585106E-4|Russia                                        |
+|9316    |3.797292483501385E-4 |5.858158521434843E-4 |England                                       |
++--------+---------------------+---------------------+----------------------------------------------+
+only showing top 20 rows
+
+TOP_20_PPR_NANTES_67453
+26/12/07 10:48:58 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 7]" ]
++--------+---------------------+---------------------+-------------------------------------------+
+|page_id |pagerank             |ppr                  |page_title                                 |
++--------+---------------------+---------------------+-------------------------------------------+
+|67453   |1.0820006060026924E-5|0.15219946991904146  |Nantes                                     |
+|38523   |2.0350793534490967E-4|0.0019091455070668153|Departments of France                      |
+|410219  |1.9355808382511547E-4|0.001690932310527813 |Communes of France                         |
+|22989   |2.5796918147898753E-4|0.001221907660337189 |Paris                                      |
+|32927   |6.551008877245807E-4 |0.001060605175523894 |World War II                               |
+|90579   |3.4226875440503315E-6|0.001046821859994444 |Loire-Atlantique                           |
+|31464821|8.835045995525152E-6 |0.0010395807849559564|Loire                                      |
+|3434750 |0.001414883294931834 |0.0010377053333603774|United States                              |
+|38748   |2.2704842359394096E-5|8.417610307571182E-4 |Brittany                                   |
+|198748  |7.271117389837158E-6 |8.362211165606028E-4 |Pays de la Loire                           |
+|11867   |5.575216863403272E-4 |8.250646251481296E-4 |Germany                                    |
+|31717   |6.18781717648185E-4  |8.072891447702882E-4 |United Kingdom                             |
+|196444  |1.1868539680946196E-6|7.648156880243483E-4 |Communes of the Loire-Atlantique department|
+|74493   |1.2213406757432098E-5|7.19475847972148E-4  |Prefectures in France                      |
+|14532   |3.87554410135772E-4  |6.886994125479665E-4 |Italy                                      |
+|40888948|3.236662891143373E-5 |6.807944607458199E-4 |Marseille                                  |
+|17730   |3.0982436831045526E-4|6.647692450459726E-4 |Latin                                      |
+|1570341 |2.660078108011942E-7 |6.443723045241578E-4 |Nantes Metropolis                          |
+|11188   |8.152387887785293E-5 |6.377830938060923E-4 |French Revolution                          |
+|26667   |3.04760019349944E-4  |5.99416114941517E-4  |Spain                                      |
++--------+---------------------+---------------------+-------------------------------------------+
+only showing top 20 rows
+
+TOP_20_PPR_PR_RATIO (ppr >= 1e-08)
+26/12/07 10:50:23 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-840692978234-twjfum7j/40671b9c-9197-4ed0-a86e-079db6b26869/spark-job-history/application_1796639081257_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES [skipped: 13]" ]
++--------+---------------------+---------------------+------------------+---------------------------------+
+|page_id |pagerank             |ppr                  |ppr_pr_ratio      |page_title                       |
++--------+---------------------+---------------------+------------------+---------------------------------+
+|67453   |1.0820006060026924E-5|0.15219946991904146  |14066.486568923672|Nantes                           |
+|15757179|2.6722463229335432E-8|2.2114451919843863E-4|8275.603835640055 |Château des Ducs de Bretagne     |
+|34872912|2.6722463229335432E-8|2.2114451919843863E-4|8275.603835640055 |Ile de Nantes                    |
+|2426951 |2.6722463229335432E-8|2.2114451919843863E-4|8275.603835640055 |Brittany (region)                |
+|18002187|2.8167590436347686E-8|2.2115204577048258E-4|7851.294425422567 |West France                      |
+|3126238 |2.857421520717778E-8 |2.234697365098503E-4 |7820.678009512408 |Passage Pommeraye                |
+|41532084|2.8531265136069637E-8|2.2115124127756867E-4|7751.189448587966 |Coupes de France                 |
+|27729729|3.1385443292764416E-8|2.3579394153161294E-4|7512.844070167164 |Palais de la Bourse (Nantes)     |
+|54412906|2.9563050262594832E-8|2.216558915095126E-4 |7497.7341492385385|Cantons of Nantes                |
+|24309540|3.0248290439100206E-8|2.2134265652532222E-4|7317.526158080175 |Paul-Louis Rossi                 |
+|42457253|3.1075921033668916E-8|2.2120985609445915E-4|7118.368458163844 |Fouace                           |
+|32688942|6.122853013860522E-8 |4.1090112470688016E-4|6710.9421666126655|Île de Nantes                    |
+|24437379|3.5689082943366854E-8|2.2786528374965943E-4|6384.7335083181315|Tour Bretagne                    |
+|47475651|3.855850383890653E-8 |2.4022896017166084E-4|6230.245892717019 |Johanna Rolland                  |
+|37841509|3.6628119409574434E-8|2.2253386121886713E-4|6075.492403268122 |Order of the Ladies of the Cord  |
+|11586986|3.681389315772963E-8 |2.2347642174252595E-4|6070.437070728656 |Estuaire (biennale)              |
+|3379422 |3.697083677841481E-8 |2.2129862412381088E-4|5985.7618438599875|A Little Tour in France          |
+|45138510|3.858930134054606E-8 |2.2142825166122747E-4|5738.0736102773435|Timeline of Nantes               |
+|40827317|4.417276724033038E-8 |2.3194901151062314E-4|5250.950438505703 |École de design Nantes Atlantique|
+|15810211|4.3215536139393796E-8|2.265320479337108E-4 |5241.912242000672 |Piriac-sur-Mer                   |
++--------+---------------------+---------------------+------------------+---------------------------------+
+only showing top 20 rows
+
+26/12/07 10:50:23 INFO DataprocSparkPlugin: Shutting down driver plugin. metrics=[action_http_patch_request=0, files_created=1, gcs_api_server_timeout_count=0, op_get_list_status_result_size=97, op_open=0, action_http_delete_request=107, gcs_api_time=44307, gcs_backoff_count=0, gcs_api_client_unauthorized_response_count=0, stream_read_close_operations=0, stream_read_bytes_backwards_on_seek=0, gs_filesystem_create=4, exception_count=0, gcs_exception_count=0, gcs_api_total_request_count=881, op_create=1, stream_read_vectored_operations=0, gcs_metadata_request=336, gcs_api_client_bad_request_count=0, action_http_put_request=108, op_create_non_recursive=0, gcs_api_client_gone_response_count=0, gs_filesystem_initialize=3, stream_read_vectored_incoming_ranges=0, stream_write_operations=0, gcs_list_dir_request=1, stream_read_operations=0, gcs_api_client_request_timeout_count=0, op_rename=0, op_get_file_status=4, op_glob_status=0, op_exists=2, stream_write_bytes=223856306, op_xattr_list=0, op_get_delegation_token=0, gcs_api_server_unavailable_count=0, directories_created=1, files_delete_rejected=0, stream_read_vectored_combined_ranges=0, op_xattr_get_named=0, gcs_list_file_request=5, op_hsync=0, action_http_get_request=0, stream_read_operations_incomplete=0, op_delete=0, stream_read_bytes=0, gcs_api_client_non_found_response_count=334, op_list_located_status=0, gcs_api_client_requested_range_not_statisfiable_count=0, op_hflush=1619, op_list_status=1, stream_read_vectored_read_bytes_discarded=0, op_xattr_get_named_map=0, gcs_api_client_side_error_count=335, op_get_file_checksum=0, gcs_api_server_internal_error_count=0, stream_read_seek_bytes_skipped=0, stream_write_close_operations=0, gcs_get_media_request=0, gcs_connector_time=32446, files_deleted=0, action_http_post_request=217, op_mkdirs=1, gcs_api_client_rate_limit_error_count=0, op_copy_from_local_file=0, gcs_api_server_bad_gateway_count=0, stream_readVectored_range_duration=0, stream_read_seek_backward_operations=0, gcs_api_server_side_error_count=0, stream_read_seek_operations=0, gcs_get_other_request=107, stream_read_seek_forward_operations=0, gcs_api_client_precondition_failed_response_count=1, op_xattr_get_map=0, delegation_tokens_issued=0, gcs_backoff_time=0, gcs_list_dir_request_min=31, gcs_metadata_request_min=16, op_delete_min=0, op_glob_status_min=0, op_create_non_recursive_min=0, op_hsync_min=0, op_xattr_get_named_min=0, op_xattr_get_named_map_min=0, op_hflush_min=0, op_xattr_list_min=0, action_http_put_request_min=68, op_open_min=0, gcs_list_file_request_min=21, stream_write_close_operations_min=0, op_create_min=167, action_http_delete_request_min=29, op_mkdirs_min=264, op_list_status_min=177, gcs_get_media_request_min=0, stream_readVectored_range_duration_min=0, stream_read_vectored_operations_min=0, stream_read_close_operations_min=0, stream_read_operations_min=0, stream_read_seek_operations_min=0, op_xattr_get_map_min=0, stream_write_operations_min=0, action_http_patch_request_min=0, op_get_file_status_min=36, op_rename_min=0, delegation_tokens_issued_min=0, action_http_post_request_min=29, stream_read_close_operations_max=0, stream_read_seek_operations_max=0, op_hflush_max=518, op_xattr_list_max=0, op_xattr_get_map_max=0, action_http_put_request_max=343, action_http_patch_request_max=0, action_http_post_request_max=200, stream_write_close_operations_max=0, action_http_delete_request_max=109, op_mkdirs_max=264, gcs_get_media_request_max=0, op_rename_max=0, stream_read_vectored_operations_max=0, stream_readVectored_range_duration_max=0, op_xattr_get_named_map_max=0, stream_write_operations_max=0, stream_read_operations_max=0, op_xattr_get_named_max=0, op_glob_status_max=0, op_create_non_recursive_max=0, op_get_file_status_max=1220, op_open_max=0, delegation_tokens_issued_max=0, gcs_list_file_request_max=272, gcs_metadata_request_max=274, op_create_max=167, op_delete_max=0, op_list_status_max=177, op_hsync_max=0, gcs_list_dir_request_max=31, op_open_mean=0, op_xattr_list_mean=0, op_rename_mean=0, op_xattr_get_map_mean=0, gcs_list_dir_request_mean=31, op_glob_status_mean=0, stream_read_seek_operations_mean=0, gcs_list_file_request_mean=82, stream_write_operations_mean=0, op_hflush_mean=18, gcs_metadata_request_mean=34, op_list_status_mean=177, stream_read_close_operations_mean=0, op_xattr_get_named_map_mean=0, stream_read_vectored_operations_mean=0, op_mkdirs_mean=264, action_http_post_request_mean=61, stream_write_close_operations_mean=0, action_http_put_request_mean=107, action_http_patch_request_mean=0, op_hsync_mean=0, delegation_tokens_issued_mean=0, action_http_delete_request_mean=42, stream_read_operations_mean=0, op_create_mean=167, op_delete_mean=0, op_create_non_recursive_mean=0, stream_readVectored_range_duration_mean=0, op_xattr_get_named_mean=0, gcs_get_media_request_mean=0, op_get_file_status_mean=344, op_delete_duration=0, op_get_file_status_duration=1377, action_http_put_request_duration=11573, stream_write_operations_duration=0, op_hsync_duration=0, gcs_metadata_request_duration=11753, gcs_get_media_request_duration=0, gcs_list_file_request_duration=414, op_list_status_duration=177, op_mkdirs_duration=264, op_open_duration=0, op_create_duration=167, op_hflush_duration=30461, gcs_list_dir_request_duration=31, op_glob_status_duration=0, stream_read_operations_duration=0, action_http_delete_request_duration=4529, action_http_post_request_duration=13270, op_rename_duration=0]
+Job [dadff7c9526545aab45e38e7d02bfb04] finished successfully.
+done: true
+driverControlFilesUri: gs://dataproc-staging-europe-west1-840692978234-1vpgsfb8/google-cloud-dataproc-metainfo/40671b9c-9197-4ed0-a86e-079db6b26869/jobs/dadff7c9526545aab45e38e7d02bfb04/
+driverOutputResourceUri: gs://dataproc-staging-europe-west1-840692978234-1vpgsfb8/google-cloud-dataproc-metainfo/40671b9c-9197-4ed0-a86e-079db6b26869/jobs/dadff7c9526545aab45e38e7d02bfb04/driveroutput
+jobUuid: b4e143cb-fafa-3f70-adb3-d07b9f8833f6
+placement:
+  clusterName: pagerank-6w-20261207-100651
+  clusterUuid: 40671b9c-9197-4ed0-a86e-079db6b26869
+pysparkJob:
+  args:
+  - --input-path
+  - gs://bigdata2026-511012-pagerank/prepared/2018/20261207-100651
+  - --portion
+  - '1'
+  - --iterations
+  - '20'
+  - --algorithm
+  - all
+  - --source-page-id
+  - '67453'
+  - --num-partitions
+  - '112'
+  - --ratio-min-ppr
+  - '1e-8'
+  - --explain
+  mainPythonFileUri: gs://dataproc-staging-europe-west1-840692978234-1vpgsfb8/google-cloud-dataproc-metainfo/40671b9c-9197-4ed0-a86e-079db6b26869/jobs/dadff7c9526545aab45e38e7d02bfb04/staging/main.py#1796639144396860
+  pythonFileUris:
+  - gs://dataproc-staging-europe-west1-840692978234-1vpgsfb8/google-cloud-dataproc-metainfo/40671b9c-9197-4ed0-a86e-079db6b26869/jobs/dadff7c9526545aab45e38e7d02bfb04/staging/load.py#1796639144478093
+  - gs://dataproc-staging-europe-west1-840692978234-1vpgsfb8/google-cloud-dataproc-metainfo/40671b9c-9197-4ed0-a86e-079db6b26869/jobs/dadff7c9526545aab45e38e7d02bfb04/staging/pagerank.py#1796639144566067
+reference:
+  jobId: dadff7c9526545aab45e38e7d02bfb04
+  projectId: bigdata2026-511012
+status:
+  state: DONE
+  stateStartTime: '2026-12-07T10:50:25.886890Z'
+statusHistory:
+- state: PENDING
+  stateStartTime: '2026-12-07T10:25:44.714772Z'
+- state: SETUP_DONE
+  stateStartTime: '2026-12-07T10:25:44.806268Z'
+- details: Agent reported job success
+  state: RUNNING
+  stateStartTime: '2026-12-07T10:25:45.202926Z'
+yarnApplications:
+- memoryMbSeconds: '116591935'
+  name: WikiLinkGraphs-PageRank
+  progress: 1.0
+  state: FINISHED
+  trackingUrl: http://pagerank-6w-20261207-100651-m.europe-west1-b.c.bigdata2026-511012.internal.:8088/proxy/application_1796639081257_0001/
+  vcoreSeconds: '34429'
