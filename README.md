@@ -133,69 +133,167 @@ de cluster. Pour le bonus 2008, changez le troisième argument :
 bash src/run_dataproc.sh 5 0.1 2008
 ```
 
-### Résultats des exécutions Google Cloud (échantillon `portion=0.1`, 20 itérations)
+### Résultats des exécutions Google Cloud
 
-Les valeurs ci-dessous proviennent directement des journaux d'exécution Dataproc
-sur clusters `e2-standard-4` (`NODE_COUNT` = 1 master + `WORKERS`).
+Les classements récents utilisent les instantanés complets (`portion=1.0`) et
+20 itérations. Les temps de benchmark plus anciens, indiqués séparément,
+proviennent d'un échantillon `portion=0.1`. Les calculs ont été exécutés sur des
+clusters `e2-standard-4` (`NODE_COUNT` = 1 master + `WORKERS`).
 
-#### 1. Classements Top 20 et validation numérique
+#### 1. Classements complets (`portion=1.0`)
 
-Les scores de PageRank obtenus sont déterministes et identiques (à 16 décimales
-près) quelle que soit la taille du cluster testée pour une même année.
+Le classement 2018 provient de l'exécution `comparison` à 6 workers, qui calcule
+PageRank, PPR depuis Nantes (`page_id=67453`) et le rapport PPR/PR. Le classement
+PageRank 2008 provient de l'exécution à 6 workers. Les sommes des scores valent
+`1.0` dans les deux cas.
 
-| Instantané | Nœuds totaux | Workers | Somme des rangs | Top 5 PageRank (score) | Top 20 PPR Nantes | Top 20 PPR/PR | Commentaire |
-|---|---:|---:|---|---|---|---|---|
-| 2018 | 3 à 7 | 2 à 6 | `0.999999999998` – `1.000000000000` | 1. United States (`0.00132032747246`)<br>2. Animal (`0.00064021334695`)<br>3. Association football (`0.00055360818229`)<br>4. India (`0.00053595265499`)<br>5. World War II (`0.00052250412378`) | Non exécuté (`pagerank` seul) | Non exécuté | Dilution des scores due à la taille du graphe ; domination des grandes catégories taxonomiques et pays. |
-| 2008 (bonus) | 3 à 7 | 2 à 6 | `1.000000000000` | 1. United States (`0.00351846873910`)<br>2. 2007 (`0.00146815362938`)<br>3. United Kingdom (`0.00132770702102`)<br>4. 2006 (`0.00127008105146`)<br>5. England (`0.00115152277663`) | Non exécuté (`pagerank` seul) | Non exécuté | Scores 2,66× plus élevés qu'en 2018 (graphe plus petit) ; forte présence des années (`2000`–`2007`, 8 dans le Top 20) liée aux anciennes conventions de liens Wikipédia. |
+| Instantané | Workers | Somme des rangs | Top 5 PageRank (score) | Top 5 PPR Nantes (score) | Top 5 PPR/PR (ratio) |
+|---|---:|---|---|---|---|
+| 2018 | 6 | `1.000000000000` | United States (`0.00141488329493`), World War II (`0.000655100887725`), United Kingdom (`0.000618781717648`), Germany (`0.000557521686340`), The New York Times (`0.000527306437957`) | Nantes (`0.152199469919`), Departments of France (`0.00190914550707`), Communes of France (`0.00169093231053`), Paris (`0.00122190766034`), World War II (`0.00106060517552`) | Nantes (`14066.49`), Château des Ducs de Bretagne (`8275.60`), Ile de Nantes (`8275.60`), Brittany (region) (`8275.60`), West France (`7851.29`) |
+| 2008 (bonus) | 6 | `1.000000000000` | United States (`0.00349879027990`), United Kingdom (`0.00141233775915`), 2007 (`0.00129392051845`), Germany (`0.00119909448783`), 2006 (`0.00118278857431`) | Non exécuté | Non exécuté |
+
+Les tableaux détaillés des quatre classements sont fournis ci-dessous. Le rapport
+PPR/PR est trié par ratio décroissant et exclut les pages dont le PPR est
+inférieur à `1e-8`.
 
 <details>
-<summary><strong>Afficher le détail complet des Top 20 (2018 vs 2008)</strong></summary>
+<summary><strong>PageRank 2018 — Top 20</strong></summary>
 
-| Rang | Page 2018 (`page_id`) | Score 2018 | Page 2008 (`page_id`) | Score 2008 |
-|---:|---|---:|---|---:|
-| 1 | United States (`3434750`) | `0.00132032747246` | United States (`3434750`) | `0.00351846873910` |
-| 2 | Animal (`11039790`) | `0.00064021334695` | 2007 (`36165`) | `0.00146815362938` |
-| 3 | Association football (`10568`) | `0.00055360818229` | United Kingdom (`31717`) | `0.00132770702102` |
-| 4 | India (`14533`) | `0.00053595265499` | 2006 (`36164`) | `0.00127008105146` |
-| 5 | World War II (`32927`) | `0.00052250412378` | England (`9316`) | `0.00115152277663` |
-| 6 | Germany (`11867`) | `0.00051152043834` | Germany (`11867`) | `0.00109494360929` |
-| 7 | Canada (`5042916`) | `0.00050210528300` | 2005 (`35984`) | `0.00102774005086` |
-| 8 | United Kingdom (`31717`) | `0.00049706182018` | Canada (`5042916`) | `0.00102313432867` |
-| 9 | Insect (`23366462`) | `0.00043567227286` | 2004 (`35524`) | `0.00091650973920` |
-| 10 | Counties of Iran (`7429807`) | `0.00042331401055` | World War II (`32927`) | `0.00087485299225` |
-| 11 | Arthropod (`19827221`) | `0.00041156375126` | Australia (`4689264`) | `0.00086396399749` |
-| 12 | England (`9316`) | `0.00040912334806` | English language (`8569916`) | `0.00082119729984` |
-| 13 | London (`17867`) | `0.00040622084685` | India (`14533`) | `0.00079844443473` |
-| 14 | New York City (`645042`) | `0.00039976519356` | Japan (`15573`) | `0.00076172742575` |
-| 15 | Australia (`4689264`) | `0.00039105923544` | Italy (`14532`) | `0.00075612702313` |
-| 16 | List of sovereign states (`68253`) | `0.00038493323739` | 2003 (`36163`) | `0.00070014403087` |
-| 17 | Italy (`14532`) | `0.00038129054622` | London (`17867`) | `0.00068181309780` |
-| 18 | The New York Times (`30680`) | `0.00037519432795` | 2001 (`34551`) | `0.00067154400707` |
-| 19 | Japan (`15573`) | `0.00037389829278` | 2002 (`35502`) | `0.00063382317321` |
-| 20 | U.S. state (`18618239`) | `0.00036120368166` | 2000 (`34548`) | `0.00061636192921` |
-
+| Rang | Page (`page_id`) | PageRank |
+|---:|---|---:|
+| 1 | United States (`3434750`) | `0.001414883294931834` |
+| 2 | World War II (`32927`) | `0.0006551008877245807` |
+| 3 | United Kingdom (`31717`) | `0.000618781717648185` |
+| 4 | Germany (`11867`) | `0.0005575216863403272` |
+| 5 | The New York Times (`30680`) | `0.0005273064379573398` |
+| 6 | Association football (`10568`) | `0.0005261077848818749` |
+| 7 | List of sovereign states (`68253`) | `0.0005238665105954389` |
+| 8 | Race and ethnicity in the United States Census (`273285`) | `0.0005001766668508523` |
+| 9 | India (`14533`) | `0.0004917292979757143` |
+| 10 | Canada (`5042916`) | `0.00046866032976809367` |
+| 11 | New York City (`645042`) | `0.0004433850701017696` |
+| 12 | Animal (`11039790`) | `0.0004122546259189385` |
+| 13 | Catholic Church (`606848`) | `0.0004094745499291359` |
+| 14 | China (`5405`) | `0.00040642734649648716` |
+| 15 | Australia (`4689264`) | `0.0003970956273810133` |
+| 16 | Italy (`14532`) | `0.000387554410135772` |
+| 17 | London (`17867`) | `0.0003850095413511157` |
+| 18 | Japan (`15573`) | `0.0003826858376477721` |
+| 19 | Russia (`25391`) | `0.000379828210052948` |
+| 20 | England (`9316`) | `0.0003797292483501385` |
 </details>
 
-#### 2. Temps d'exécution et analyse de scalabilité (3 à 7 nœuds totaux)
+<details>
+<summary><strong>PPR Nantes 2018 — Top 20</strong></summary>
 
-La préparation initiale du snapshot gzip (`DATA_PREPARATION_SECONDS` via `prepare_data.py` en 96 shards sur 3 nœuds) a pris **436.070 s** pour 2018, puis l'échantillon préparé sur GCS a été réutilisé pour les benchmarks ci-dessous.
+| Rang | Page (`page_id`) | PPR |
+|---:|---|---:|
+| 1 | Nantes (`67453`) | `0.15219946991904146` |
+| 2 | Departments of France (`38523`) | `0.0019091455070668153` |
+| 3 | Communes of France (`410219`) | `0.001690932310527813` |
+| 4 | Paris (`22989`) | `0.001221907660337189` |
+| 5 | World War II (`32927`) | `0.001060605175523894` |
+| 6 | Loire-Atlantique (`90579`) | `0.0010468218599944447` |
+| 7 | Loire (`31464821`) | `0.0010395807849559564` |
+| 8 | United States (`3434750`) | `0.0010377053333603774` |
+| 9 | Brittany (`38748`) | `0.0008417610307571182` |
+| 10 | Pays de la Loire (`198748`) | `0.0008362211165606029` |
+| 11 | Germany (`11867`) | `0.0008250646251481297` |
+| 12 | United Kingdom (`31717`) | `0.0008072891447702879` |
+| 13 | Communes of the Loire-Atlantique department (`196444`) | `0.0007648156880243483` |
+| 14 | Prefectures in France (`74493`) | `0.000719475847972148` |
+| 15 | Italy (`14532`) | `0.0006886994125479661` |
+| 16 | Marseille (`40888948`) | `0.0006807944607371804` |
+| 17 | Latin (`17730`) | `0.0006647692450459725` |
+| 18 | Nantes Metropolis (`1570341`) | `0.0006443723045241578` |
+| 19 | French Revolution (`11188`) | `0.0006377830938060923` |
+| 20 | Spain (`26667`) | `0.0005994161495415167` |
+</details>
 
-| Instantané | Nœuds totaux | Workers | Préparation graphe (s) | Itération 1 (s) | Moy. itérations 2–20 (s/itér.) | Somme 20 itérations (s) | Calcul total (s) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **2018** | 3 | 2 | 54.635 | 20.720 | 11.036 | 230.408 | 285.043 |
-| **2018** | 4 | 3 | 57.824 | 22.625 | 10.669 | 225.331 | 283.155 |
-| **2018** | **5** | **4** | **62.094** | **22.926** | **9.872** | **210.493** | **272.587** |
-| **2018** | 6 | 5 | 72.412 | 23.345 | 12.236 | 255.837 | 328.249 |
-| **2018** | 7 | 6 | 61.609 | 23.817 | 12.878 | 268.508 | 330.117 |
-| **2008** | 3 | 2 | 39.515 | 20.706 | 7.141 | 156.379 | 195.894 |
-| **2008** | 4 | 3 | 44.794 | 19.705 | 7.096 | 154.525 | 199.319 |
-| **2008** | **5** | **4** | **26.888** | **21.857** | **6.180** | **139.277** | **166.165** |
-| **2008** | 6 | 5 | 49.926 | 18.956 | 7.543 | 162.282 | 212.208 |
-| **2008** | 7 | 6 | 45.494 | 20.693 | 8.250 | 177.450 | 222.944 |
+<details>
+<summary><strong>Rapport PPR/PR 2018 — Top 20</strong></summary>
+
+| Rang | Page (`page_id`) | PPR/PR |
+|---:|---|---:|
+| 1 | Nantes (`67453`) | `14066.486568923672` |
+| 2 | Château des Ducs de Bretagne (`15757179`) | `8275.603835640055` |
+| 3 | Ile de Nantes (`34872912`) | `8275.603835640055` |
+| 4 | Brittany (region) (`2426951`) | `8275.603835640055` |
+| 5 | West France (`18002187`) | `7851.294425422567` |
+| 6 | Passage Pommeraye (`3126238`) | `7820.678009512408` |
+| 7 | Coupes de France (`41532084`) | `7751.189448587966` |
+| 8 | Palais de la Bourse (Nantes) (`27729729`) | `7512.844070167164` |
+| 9 | Cantons of Nantes (`54412906`) | `7497.7341492385385` |
+| 10 | Paul-Louis Rossi (`24309540`) | `7317.526158080175` |
+| 11 | Fouace (`42457253`) | `7118.368458163844` |
+| 12 | Île de Nantes (`32688942`) | `6710.9421666126655` |
+| 13 | Tour Bretagne (`24437379`) | `6384.733508318131` |
+| 14 | Johanna Rolland (`47475651`) | `6230.245892717019` |
+| 15 | Order of the Ladies of the Cord (`37841509`) | `6075.492403268122` |
+| 16 | Estuaire (biennale) (`11586986`) | `6070.437070728656` |
+| 17 | A Little Tour in France (`3379422`) | `5985.7618438599875` |
+| 18 | Timeline of Nantes (`45138510`) | `5738.0736102773435` |
+| 19 | École de design Nantes Atlantique (`40827317`) | `5250.950438505703` |
+| 20 | Piriac-sur-Mer (`15810211`) | `5241.912242000672` |
+</details>
+
+<details>
+<summary><strong>PageRank 2008 — Top 20</strong></summary>
+
+| Rang | Page (`page_id`) | PageRank |
+|---:|---|---:|
+| 1 | United States (`3434750`) | `0.003498790279898533` |
+| 2 | United Kingdom (`31717`) | `0.0014123377591508228` |
+| 3 | 2007 (`36165`) | `0.0012939205184479864` |
+| 4 | Germany (`11867`) | `0.0011990944878336198` |
+| 5 | 2006 (`36164`) | `0.001182788574312263` |
+| 6 | England (`9316`) | `0.0011591447632990305` |
+| 7 | Race and ethnicity in the United States Census (`273285`) | `0.0011013419224049261` |
+| 8 | Canada (`5042916`) | `0.0010724808316054113` |
+| 9 | 2005 (`35984`) | `0.0009907868057497241` |
+| 10 | World War II (`32927`) | `0.0009046360327085393` |
+| 11 | Australia (`4689264`) | `0.0008280990474918842` |
+| 12 | 2004 (`35524`) | `0.0008150962463987495` |
+| 13 | Japan (`15573`) | `0.0007995673242995463` |
+| 14 | English language (`8569916`) | `0.0007721670478116737` |
+| 15 | India (`14533`) | `0.000768721147246079` |
+| 16 | Italy (`14532`) | `0.0007220386379553305` |
+| 17 | 2003 (`36163`) | `0.0006590795656569591` |
+| 18 | London (`17867`) | `0.0006439705923695633` |
+| 19 | Spain (`26667`) | `0.0006129410277564823` |
+| 20 | 2001 (`34551`) | `0.0006031943727287122` |
+</details>
+
+#### 2. Temps d'exécution et analyse de scalabilité (`portion=1.0`, 20 itérations)
+
+Les temps ci-dessous viennent des exécutions complètes dans `results/`. Le
+temps total de calcul additionne la préparation du graphe et les 20 itérations;
+il n'inclut pas la préparation préalable des fichiers sur GCS. Les lignes
+marquées `comparison` utilisent la même exécution combinée à 6 workers pour
+PageRank et PPR.
+
+| Instantané | Algorithme | Workers | Préparation graphe (s) | Itération 1 (s) | Moy. itérations 2–20 (s/itér.) | Somme 20 itérations (s) | Calcul total (s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2018 | PageRank | 2 | 141.860 | 52.603 | 51.684 | 1034.599 | 1176.459 |
+| 2018 | PageRank | 4 | 130.384 | 37.139 | 38.266 | 764.193 | 894.577 |
+| 2018 | PageRank (`comparison`) | 6 | 109.456 | 40.059 | 27.067 | 554.335 | 663.791 |
+| 2018 | PPR | 2 | 200.778 | 76.839 | 71.554 | 1436.372 | 1637.150 |
+| 2018 | PPR | 4 | 132.650 | 46.225 | 38.874 | 784.826 | 917.476 |
+| 2018 | PPR (`comparison`) | 6 | 109.456 | 31.209 | 25.528 | 516.248 | 625.704 |
+| 2008 | PageRank | 2 | 63.222 | 21.491 | 12.788 | 264.463 | 327.685 |
+| 2008 | PageRank | 4 | 63.495 | 22.923 | 20.285 | 408.340 | 471.835 |
+| 2008 | PageRank | 6 | 67.420 | 20.564 | 9.964 | 209.885 | 277.305 |
 
 **Interprétation de la scalabilité :**
-- **Optimum à 5 nœuds (1 master + 4 workers) :** Sur les deux jeux de données, le temps d'exécution atteint son minimum à **5 nœuds** (`272.587 s` en 2018, `166.165 s` en 2008), grâce à l'accélération des itérations en mémoire (`9.87 s/itér.` en 2018 et `6.18 s/itér.` en 2008).
-- **Dégradation à 6 et 7 nœuds (5 et 6 workers) :** Au-delà de 5 nœuds, l'augmentation proportionnelle du nombre de partitions (`NUM_PARTITIONS`) fragmente trop l'échantillon de 10 %. Le coût fixe d'ordonnancement Spark et la latence réseau des échanges *all-to-all* (*shuffles*) lors de chaque itération dépassent le gain apporté par les cœurs CPU supplémentaires.
+- **2018 :** Les 6 workers donnent le temps de calcul le plus court pour
+  PageRank (`663.791 s`) et PPR (`625.704 s`). Le coût moyen d'une itération
+  après la première baisse aussi nettement entre 2 et 6 workers.
+- **2008 :** Le meilleur temps mesuré est à 6 workers (`277.305 s`). Le run à
+  4 workers est plus lent qu'à 2 (`471.835 s` contre `327.685 s`), ce qui montre
+  que l'ajout de workers ne garantit pas une accélération sur chaque exécution.
+- Ces mesures couvrent uniquement les configurations présentes dans les logs
+  complets (`2`, `4` et `6` workers); elles ne permettent pas de conclure sur
+  une configuration intermédiaire ni sur les performances de PPR en 2008.
 
 ### Suppression des ressources
 
