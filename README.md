@@ -93,24 +93,23 @@ gcloud config set project PROJECT_ID
 Le compte doit avoir les droits de création Dataproc et de gestion du bucket
 Cloud Storage. Dataproc exige au moins deux workers, en plus du master : un
 cluster doit donc avoir au minimum **3 nœuds au total** (1 master + 2 workers).
-Le premier argument du script (`NODE_COUNT`) correspond au nombre total de nœuds
-(le script calcule `WORKERS = NODE_COUNT - 1`). Avec `e2-standard-4` (4 vCPU par
-nœud), les configurations testées vont de **3 à 7 nœuds au total** (soit **2 à 6
-workers**, consommant de 12 à 28 vCPUs).
+Le premier argument du script (`WORKER_COUNT`) correspond au nombre de workers,
+sans compter le master. Il accepte de **2 à 7 workers**, soit **3 à 8 nœuds au
+total**. Avec `e2-standard-4` (4 vCPU par nœud), cela représente de 12 à 32 vCPU.
 
 ```sh
-bash src/run_dataproc.sh 5 0.1 2018
+bash src/run_dataproc.sh 5 1.0 2018
 ```
 
-Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `3`
-nœuds (2 workers), une portion de `0.1`, l’année `2018` et l’algorithme
+Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `2`
+workers (3 nœuds au total), une portion de `0.1`, l’année `2018` et l’algorithme
 `pagerank`. Le dernier argument choisit `pagerank`, `ppr` ou `comparison`.
 `comparison` lance les deux calculs et affiche aussi le classement PPR/PR.
 Exemple pour réutiliser un échantillon déjà préparé et lancer le rapport sur
-5 nœuds (1 master + 4 workers) :
+4 workers (1 master + 4 workers, soit 5 nœuds au total) :
 
 ```sh
-PREPARED_PATH=gs://PROJECT_ID-pagerank/prepared/2018/20261204-110359 bash src/run_dataproc.sh 5 0.1 2018 comparison
+PREPARED_PATH=gs://PROJECT_ID-pagerank/prepared/2018/20261204-110359 bash src/run_dataproc.sh 4 1.0 2018 comparison
 ```
 
 Le script prépare le snapshot choisi sur un cluster temporaire (sauf si
@@ -130,7 +129,7 @@ Pour comparer les configurations, lancez le script une fois pour chaque taille
 de cluster. Pour le bonus 2008, changez le troisième argument :
 
 ```sh
-bash src/run_dataproc.sh 5 0.1 2008
+bash src/run_dataproc.sh 4 1.0 2008
 ```
 
 ### Résultats des exécutions Google Cloud
