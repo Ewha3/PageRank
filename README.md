@@ -104,17 +104,21 @@ bash src/run_dataproc.sh 5 0.1 2018
 
 Les quatre arguments sont facultatifs : leurs valeurs par défaut sont `3`
 nœuds (2 workers), une portion de `0.1`, l’année `2018` et l’algorithme
-`pagerank`. Le dernier argument choisit un seul calcul : `pagerank` ou `ppr`.
-Exemple pour réutiliser un échantillon déjà préparé et lancer uniquement le
-PageRank personnalisé sur 5 nœuds (1 master + 4 workers) :
+`pagerank`. Le dernier argument choisit `pagerank`, `ppr` ou `comparison`.
+`comparison` lance les deux calculs et affiche aussi le classement PPR/PR.
+Exemple pour réutiliser un échantillon déjà préparé et lancer le rapport sur
+5 nœuds (1 master + 4 workers) :
 
 ```sh
-PREPARED_PATH=gs://PROJECT_ID-pagerank/prepared/2018/20261204-110359 bash src/run_dataproc.sh 5 0.1 2018 ppr
+PREPARED_PATH=gs://PROJECT_ID-pagerank/prepared/2018/20261204-110359 bash src/run_dataproc.sh 5 0.1 2018 comparison
 ```
 
 Le script prépare le snapshot choisi sur un cluster temporaire (sauf si
-`PREPARED_PATH` est défini), puis exécute uniquement l’algorithme sélectionné
-sur **une seule configuration** de cluster. Le master et chaque worker
+`PREPARED_PATH` est défini), puis exécute le calcul choisi sur **une seule
+configuration** de cluster. Le seuil du rapport est réglable avec la variable
+`RATIO_MIN_PPR` (défaut `1e-8`). L’option `--explain` est activée par défaut
+pour afficher le plan physique de la première itération; définissez
+`EXPLAIN=false` pour la désactiver. Le master et chaque worker
 utilisent `e2-standard-4` (4 vCPU et 16 Go de RAM par nœud). Le total est donc
 `4 × NODE_COUNT` vCPU.
 

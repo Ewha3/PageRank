@@ -3,7 +3,7 @@
 # Example: bash src/run_dataproc.sh 4 0.1 2018
 # WORKER_COUNT excludes the master; Dataproc requires at least two workers.
 # WORKER_COUNT must be from 2 to 7 to stay within the 32-vCPU budget.
-# ALGORITHM selects one calculation: pagerank (default) or ppr.
+# ALGORITHM selects pagerank (default), ppr, or comparison (both plus PPR/PR).
 set -euo pipefail
 # Run from the repository root so the Spark application paths resolve correctly.
 cd "$(dirname "$0")/.."
@@ -13,6 +13,7 @@ WORKER_COUNT=${1:-2}
 PORTION=${2:-0.1}
 YEAR=${3:-2018}
 ALGORITHM=${4:-pagerank}
+RATIO_MIN_PPR=${RATIO_MIN_PPR:-1e-8}
 
 # Configure the Google Cloud resources and the PageRank run.
 PROJECT=${PROJECT:-$(gcloud config get-value project 2>/dev/null)}
@@ -21,7 +22,7 @@ ITERATIONS=${ITERATIONS:-20}
 BUCKET=${BUCKET:-gs://${PROJECT}-pagerank}
 MACHINE_TYPE=${MACHINE_TYPE:-e2-standard-4}
 PREP_PARTITIONS=${PREP_PARTITIONS:-96}
-EXPLAIN=${EXPLAIN:-false}
+EXPLAIN=${EXPLAIN:-true}
 RUN_ID=$(date +%Y%m%d-%H%M%S)
 
 # Build stable input locations and unique output paths for this run.
@@ -74,17 +75,25 @@ if [[ "$PREP_PARTITIONS" -lt 1 ]]; then
   echo "PREP_PARTITIONS must be at least 1" >&2
   exit 1
 fi
-if [[ "$ALGORITHM" != "pagerank" && "$ALGORITHM" != "ppr" ]]; then
-  echo "ALGORITHM must be pagerank or ppr." >&2
+if [[ "$ALGORITHM" != "pagerank" && "$ALGORITHM" != "ppr" && "$ALGORITHM" != "comparison" ]]; then
+  echo "ALGORITHM must be pagerank, ppr, or comparison." >&2
+  exit 1
+fi
+if ! awk -v threshold="$RATIO_MIN_PPR" 'BEGIN { exit !(threshold >= 0) }'; then
+  echo "RATIO_MIN_PPR must be greater than or equal to 0." >&2
   exit 1
 fi
 if [[ "$EXPLAIN" != "true" && "$EXPLAIN" != "false" ]]; then
   echo "EXPLAIN must be true or false." >&2
   exit 1
 fi
-EXPLAIN_FLAG=
+EXPLAIN_ARGS=()
 if [[ "$EXPLAIN" == "true" ]]; then
-  EXPLAIN_FLAG=--explain
+  EXPLAIN_ARGS+=(--explain)
+fi
+MAIN_ALGORITHM=$ALGORITHM
+if [[ "$ALGORITHM" == "comparison" ]]; then
+  MAIN_ALGORITHM=all
 fi
 
 # Enable the required APIs and create the GCS bucket if it does not exist.
@@ -155,7 +164,8 @@ gcloud dataproc clusters create "$CLUSTER" \
   --max-idle=30m
 CLUSTER_CREATED=true
 
-# Run only the selected rank algorithm on the prepared data and save its output.
+# Run the selected calculation and save its output. Comparison maps to main.py's
+# combined mode, which prints PageRank, PPR, and the PPR/PR ratio.
 gcloud dataproc jobs submit pyspark src/main.py \
   --cluster="$CLUSTER" --region="$REGION" --project="$PROJECT" \
   --py-files=src/load.py,src/pagerank.py \
@@ -163,10 +173,11 @@ gcloud dataproc jobs submit pyspark src/main.py \
   --input-path "$PREPARED_PATH" \
   --portion 1 \
   --iterations "$ITERATIONS" \
-  --algorithm "$ALGORITHM" \
+  --algorithm "$MAIN_ALGORITHM" \
   --source-page-id 67453 \
   --num-partitions "$NUM_PARTITIONS" \
-  $EXPLAIN_FLAG \
+  --ratio-min-ppr "$RATIO_MIN_PPR" \
+  "${EXPLAIN_ARGS[@]}" \
   2>&1 | tee "$LOG_PATH"
 
 # Copy the benchmark log to GCS, remove the cluster, and report the log location.
